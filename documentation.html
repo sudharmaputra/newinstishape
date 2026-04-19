@@ -1,0 +1,1199 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>InistiShape — Dokumentasi Teknis</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>hljs.highlightAll();</script>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  :root {
+    --emerald: #059669;
+    --emerald-light: #ecfdf5;
+    --emerald-border: #a7f3d0;
+    --gray-50: #f9fafb;
+    --gray-100: #f3f4f6;
+    --gray-200: #e5e7eb;
+    --gray-400: #9ca3af;
+    --gray-500: #6b7280;
+    --gray-700: #374151;
+    --gray-900: #111827;
+    --blue: #2563eb;
+    --blue-light: #eff6ff;
+    --amber: #d97706;
+    --amber-light: #fffbeb;
+    --red: #dc2626;
+    --red-light: #fef2f2;
+    --purple: #7c3aed;
+    --purple-light: #f5f3ff;
+  }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; color: var(--gray-900); background: var(--gray-50); display: flex; min-height: 100vh; }
+
+  /* Sidebar */
+  #sidebar {
+    width: 260px; min-width: 260px; background: #fff; border-right: 1px solid var(--gray-200);
+    position: fixed; top: 0; left: 0; height: 100vh; overflow-y: auto; z-index: 10;
+  }
+  .sidebar-brand {
+    padding: 20px 20px 16px; border-bottom: 1px solid var(--gray-100);
+    display: flex; align-items: center; gap: 10px;
+  }
+  .brand-icon {
+    width: 32px; height: 32px; background: var(--emerald); border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .brand-icon svg { width: 16px; height: 16px; fill: white; }
+  .brand-name { font-weight: 700; font-size: 14px; }
+  .brand-sub { font-size: 11px; color: var(--gray-400); margin-top: 1px; }
+  .nav-section { padding: 16px 12px 8px; font-size: 10px; font-weight: 700; color: var(--gray-400); text-transform: uppercase; letter-spacing: 0.8px; }
+  .nav-item { display: block; padding: 8px 16px; font-size: 13px; color: var(--gray-700); text-decoration: none; border-radius: 8px; margin: 1px 8px; transition: all .15s; }
+  .nav-item:hover, .nav-item.active { background: var(--emerald-light); color: var(--emerald); font-weight: 500; }
+  .nav-sub { padding-left: 28px; font-size: 12px; }
+
+  /* Main */
+  #main { margin-left: 260px; flex: 1; }
+  .page-header {
+    background: linear-gradient(135deg, #064e3b 0%, #065f46 50%, #047857 100%);
+    padding: 48px 56px; color: white;
+  }
+  .page-header h1 { font-size: 32px; font-weight: 800; margin-bottom: 8px; }
+  .page-header p { font-size: 15px; opacity: .75; max-width: 600px; line-height: 1.6; }
+  .header-badges { display: flex; gap: 8px; margin-top: 20px; flex-wrap: wrap; }
+  .badge { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; background: rgba(255,255,255,.15); color: white; border: 1px solid rgba(255,255,255,.2); }
+
+  .content { padding: 40px 56px; }
+
+  /* Sections */
+  .section { margin-bottom: 56px; }
+  .section-title {
+    font-size: 22px; font-weight: 800; color: var(--gray-900);
+    margin-bottom: 6px; display: flex; align-items: center; gap: 10px;
+  }
+  .section-title .dot { width: 8px; height: 8px; background: var(--emerald); border-radius: 50%; }
+  .section-desc { font-size: 14px; color: var(--gray-500); margin-bottom: 20px; line-height: 1.6; }
+
+  /* Cards */
+  .card {
+    background: #fff; border: 1px solid var(--gray-200); border-radius: 12px;
+    margin-bottom: 16px; overflow: hidden;
+  }
+  .card-header {
+    padding: 14px 20px; border-bottom: 1px solid var(--gray-100);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .card-title { font-size: 14px; font-weight: 700; color: var(--gray-900); }
+  .card-path { font-size: 11px; color: var(--gray-400); font-family: monospace; background: var(--gray-100); padding: 2px 8px; border-radius: 4px; }
+  .card-body { padding: 20px; }
+
+  /* Method list */
+  .method-list { list-style: none; }
+  .method-item { display: flex; align-items: flex-start; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--gray-100); }
+  .method-item:last-child { border-bottom: none; }
+  .method-name { font-family: monospace; font-size: 13px; font-weight: 700; color: var(--blue); white-space: nowrap; min-width: 180px; }
+  .method-desc { font-size: 13px; color: var(--gray-700); line-height: 1.5; }
+  .method-tag { display: inline-block; font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 4px; white-space: nowrap; }
+  .tag-admin { background: #fef3c7; color: #92400e; }
+  .tag-auth { background: #dbeafe; color: #1e40af; }
+  .tag-api { background: #dcfce7; color: #166534; }
+  .tag-ajax { background: #ede9fe; color: #5b21b6; }
+  .tag-pdf { background: #fee2e2; color: #991b1b; }
+
+  /* Route table */
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  thead tr { background: var(--gray-50); }
+  th { text-align: left; padding: 10px 14px; font-size: 11px; font-weight: 700; color: var(--gray-500); text-transform: uppercase; letter-spacing: 0.5px; border-bottom: 1px solid var(--gray-200); }
+  td { padding: 10px 14px; border-bottom: 1px solid var(--gray-100); color: var(--gray-700); }
+  tr:last-child td { border-bottom: none; }
+  .method-get { color: #16a34a; font-weight: 700; font-family: monospace; font-size: 11px; }
+  .method-post { color: #2563eb; font-weight: 700; font-family: monospace; font-size: 11px; }
+  .method-put { color: #d97706; font-weight: 700; font-family: monospace; font-size: 11px; }
+  .method-delete { color: #dc2626; font-weight: 700; font-family: monospace; font-size: 11px; }
+  code.route { font-family: monospace; font-size: 12px; background: var(--gray-100); padding: 2px 7px; border-radius: 4px; color: var(--gray-900); }
+  code.name { font-family: monospace; font-size: 11px; color: var(--gray-500); }
+
+  /* Code block */
+  pre { background: #f6f8fa; border: 1px solid var(--gray-200); border-radius: 8px; padding: 16px; font-size: 12.5px; overflow-x: auto; margin: 12px 0; }
+  pre code { background: transparent; padding: 0; }
+
+  /* Callout */
+  .callout { padding: 14px 18px; border-radius: 10px; font-size: 13px; line-height: 1.6; margin: 12px 0; border-left: 3px solid; }
+  .callout-info { background: var(--blue-light); border-color: var(--blue); color: #1e3a8a; }
+  .callout-warn { background: var(--amber-light); border-color: var(--amber); color: #78350f; }
+  .callout-success { background: var(--emerald-light); border-color: var(--emerald); color: #064e3b; }
+  .callout-danger { background: var(--red-light); border-color: var(--red); color: #7f1d1d; }
+  .callout strong { font-weight: 700; }
+
+  /* Relation chips */
+  .rel { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; background: var(--gray-100); border: 1px solid var(--gray-200); padding: 4px 10px; border-radius: 6px; margin: 3px; font-family: monospace; }
+  .rel-type { font-size: 10px; font-weight: 700; color: var(--purple); }
+
+  /* Field table */
+  .field-table td:first-child { font-family: monospace; font-size: 12px; color: var(--blue); font-weight: 600; }
+  .field-table td:nth-child(2) { font-size: 12px; color: var(--amber); font-family: monospace; }
+  .field-type { font-size: 11px; background: var(--amber-light); color: var(--amber); padding: 1px 6px; border-radius: 4px; font-family: monospace; }
+
+  /* Env block */
+  .env-block { background: #1e293b; border-radius: 10px; padding: 20px; margin: 12px 0; }
+  .env-line { display: flex; gap: 16px; padding: 5px 0; font-family: monospace; font-size: 13px; }
+  .env-key { color: #7dd3fc; min-width: 280px; }
+  .env-val { color: #86efac; }
+  .env-comment { color: #64748b; font-style: italic; }
+  .env-section { color: #f97316; font-weight: 700; margin-top: 10px; font-size: 11px; text-transform: uppercase; padding-top: 10px; border-top: 1px solid #334155; }
+
+  /* View tree */
+  .tree { font-family: monospace; font-size: 13px; background: #fff; border: 1px solid var(--gray-200); border-radius: 10px; padding: 20px; line-height: 2; }
+  .tree-dir { color: var(--emerald); font-weight: 700; }
+  .tree-file { color: var(--gray-700); }
+  .tree-desc { color: var(--gray-400); font-size: 11px; margin-left: 8px; font-family: sans-serif; }
+  .indent-1 { padding-left: 20px; }
+  .indent-2 { padding-left: 40px; }
+  .indent-3 { padding-left: 60px; }
+
+  /* Grid 2 */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+  /* Anchor offset */
+  [id] { scroll-margin-top: 24px; }
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside id="sidebar">
+  <div class="sidebar-brand">
+    <div class="brand-icon">
+      <svg viewBox="0 0 24 24"><path d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>
+    </div>
+    <div>
+      <div class="brand-name">InistiShape</div>
+      <div class="brand-sub">Dokumentasi Teknis</div>
+    </div>
+  </div>
+
+  <div class="nav-section">Mulai</div>
+  <a href="#overview" class="nav-item">Gambaran Umum</a>
+  <a href="#setup" class="nav-item">Setup & ENV</a>
+  <a href="#struktur" class="nav-item">Struktur Proyek</a>
+
+  <div class="nav-section">Database</div>
+  <a href="#migrations" class="nav-item">Migrations</a>
+  <a href="#models" class="nav-item">Models</a>
+
+  <div class="nav-section">Routing</div>
+  <a href="#routes-web" class="nav-item">Web Routes</a>
+  <a href="#routes-api" class="nav-item">API Routes</a>
+
+  <div class="nav-section">Controllers</div>
+  <a href="#ctrl-auth" class="nav-item nav-sub">AuthController</a>
+  <a href="#ctrl-dashboard" class="nav-item nav-sub">DashboardController</a>
+  <a href="#ctrl-monitoring" class="nav-item nav-sub">MonitoringController</a>
+  <a href="#ctrl-rekomendasi" class="nav-item nav-sub">RekomendasiController</a>
+  <a href="#ctrl-makanan" class="nav-item nav-sub">MakananController</a>
+  <a href="#ctrl-pengguna" class="nav-item nav-sub">PenggunaController</a>
+  <a href="#ctrl-user" class="nav-item nav-sub">UserController</a>
+  <a href="#ctrl-blog" class="nav-item nav-sub">BlogController</a>
+  <a href="#ctrl-foodsearch" class="nav-item nav-sub">FoodSearchController</a>
+  <a href="#ctrl-managemakanan" class="nav-item nav-sub">ManageMakananController</a>
+  <a href="#ctrl-report" class="nav-item nav-sub">ReportController</a>
+  <a href="#ctrl-ukur" class="nav-item nav-sub">Api/UkurController</a>
+
+  <div class="nav-section">Services</div>
+  <a href="#service-fatsecret" class="nav-item">FatSecretService</a>
+
+  <div class="nav-section">Views</div>
+  <a href="#views" class="nav-item">Struktur Views</a>
+
+  <div class="nav-section">API</div>
+  <a href="#api-iot" class="nav-item">IoT API (POST Ukur)</a>
+  <a href="#api-fatsecret" class="nav-item">FatSecret API</a>
+</aside>
+
+<!-- MAIN -->
+<main id="main">
+
+  <!-- Header -->
+  <div class="page-header">
+    <h1>InistiShape — Dokumentasi Teknis</h1>
+    <p>Panduan lengkap arsitektur, controller, model, migration, route, view, dan integrasi API untuk sistem IoT BMI Monitoring berbasis Laravel.</p>
+    <div class="header-badges">
+      <span class="badge">Laravel 13</span>
+      <span class="badge">PHP 8.2+</span>
+      <span class="badge">Tailwind CSS v4</span>
+      <span class="badge">DomPDF</span>
+      <span class="badge">FatSecret API</span>
+      <span class="badge">IoT REST API</span>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- ==================== OVERVIEW ==================== -->
+    <div class="section" id="overview">
+      <div class="section-title"><span class="dot"></span> Gambaran Umum</div>
+      <div class="section-desc">InistiShape adalah sistem monitoring kesehatan berbasis IoT yang memungkinkan pengguna memantau BMI secara real-time. Data berat dan tinggi badan dikirim dari perangkat IoT melalui REST API, kemudian divisualisasikan di dashboard beserta rekomendasi makanan.</div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header"><span class="card-title">Fitur Utama</span></div>
+          <div class="card-body">
+            <ul style="font-size:13px; color:var(--gray-700); line-height:2.2; padding-left:16px;">
+              <li>Autentikasi (Login, Register, Logout)</li>
+              <li>Dashboard dengan grafik tren BMI</li>
+              <li>Monitoring riwayat pengukuran</li>
+              <li>Rekomendasi makanan berdasarkan BMI</li>
+              <li>Daftar makanan dengan fitur favorit</li>
+              <li>Admin: Kelola user, makanan, blog</li>
+              <li>Cari makanan dari FatSecret API</li>
+              <li>Generate laporan PDF</li>
+              <li>IoT API endpoint untuk kirim data ukur</li>
+            </ul>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><span class="card-title">Teknologi</span></div>
+          <div class="card-body">
+            <ul style="font-size:13px; color:var(--gray-700); line-height:2.2; padding-left:16px;">
+              <li><strong>Backend:</strong> Laravel 13 (PHP 8.3+)</li>
+              <li><strong>Frontend:</strong> Blade + Tailwind CSS v4</li>
+              <li><strong>Database:</strong> MySQL / SQLite</li>
+              <li><strong>PDF:</strong> barryvdh/laravel-dompdf</li>
+              <li><strong>Charts:</strong> Chart.js (CDN)</li>
+              <li><strong>Auth:</strong> Laravel Session Auth</li>
+              <li><strong>API Eksternal:</strong> FatSecret Platform</li>
+              <li><strong>Build:</strong> Vite</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="callout callout-info">
+        <strong>Untuk Mahasiswa:</strong> Proyek ini mengikuti pola arsitektur MVC (Model-View-Controller) standar Laravel. Setiap fitur memiliki Controller, Model, dan View-nya masing-masing. Ikuti alur: <strong>Route → Controller → Model → View</strong>.
+      </div>
+    </div>
+
+    <!-- ==================== SETUP ==================== -->
+    <div class="section" id="setup">
+      <div class="section-title"><span class="dot"></span> Setup & Environment Variables</div>
+      <div class="section-desc">File <code>.env</code> menyimpan konfigurasi sensitif proyek. Salin <code>.env.example</code> menjadi <code>.env</code> lalu isi nilainya.</div>
+
+      <div class="callout callout-warn">
+        <strong>Penting:</strong> Jangan pernah commit file <code>.env</code> ke repository. File ini berisi API key dan password database yang bersifat rahasia.
+      </div>
+
+      <div class="env-block">
+        <div class="env-section"># Aplikasi</div>
+        <div class="env-line"><span class="env-key">APP_NAME</span><span class="env-val">=InistiShape</span></div>
+        <div class="env-line"><span class="env-key">APP_ENV</span><span class="env-val">=local</span><span class="env-comment">&nbsp;&nbsp;# production di server</span></div>
+        <div class="env-line"><span class="env-key">APP_KEY</span><span class="env-val">=base64:...</span><span class="env-comment">&nbsp;&nbsp;# generate: php artisan key:generate</span></div>
+        <div class="env-line"><span class="env-key">APP_DEBUG</span><span class="env-val">=true</span><span class="env-comment">&nbsp;&nbsp;# false di production</span></div>
+        <div class="env-line"><span class="env-key">APP_URL</span><span class="env-val">=http://newinstishape.test</span></div>
+        <div class="env-line"><span class="env-key">APP_TIMEZONE</span><span class="env-val">=Asia/Makassar</span><span class="env-comment">&nbsp;&nbsp;# WITA UTC+8</span></div>
+
+        <div class="env-section"># Database</div>
+        <div class="env-line"><span class="env-key">DB_CONNECTION</span><span class="env-val">=mysql</span></div>
+        <div class="env-line"><span class="env-key">DB_HOST</span><span class="env-val">=127.0.0.1</span></div>
+        <div class="env-line"><span class="env-key">DB_PORT</span><span class="env-val">=3306</span></div>
+        <div class="env-line"><span class="env-key">DB_DATABASE</span><span class="env-val">=instishape</span></div>
+        <div class="env-line"><span class="env-key">DB_USERNAME</span><span class="env-val">=root</span></div>
+        <div class="env-line"><span class="env-key">DB_PASSWORD</span><span class="env-val">=</span></div>
+
+        <div class="env-section"># FatSecret API — daftar di platform.fatsecret.com</div>
+        <div class="env-line"><span class="env-key">FATSECRET_CLIENT_ID</span><span class="env-val">=xxxxxxxxxxxxxxxx</span><span class="env-comment">&nbsp;&nbsp;# OAuth Client ID</span></div>
+        <div class="env-line"><span class="env-key">FATSECRET_CLIENT_SECRET</span><span class="env-val">=xxxxxxxxxxxxxxxx</span><span class="env-comment">&nbsp;&nbsp;# OAuth Client Secret</span></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><span class="card-title">Perintah Setup Awal</span></div>
+        <div class="card-body">
+          <pre><code class="language-bash">cp .env.example .env
+php artisan key:generate
+php artisan migrate --seed
+npm install && npm run dev
+php artisan serve</code></pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== STRUKTUR ==================== -->
+    <div class="section" id="struktur">
+      <div class="section-title"><span class="dot"></span> Struktur Proyek</div>
+      <div class="section-desc">Direktori utama yang perlu dipahami dalam proyek ini.</div>
+      <div class="tree">
+        <div><span class="tree-dir">newinstishape/</span></div>
+        <div class="indent-1"><span class="tree-dir">app/</span></div>
+        <div class="indent-2"><span class="tree-dir">Http/Controllers/</span><span class="tree-desc">Semua logic request/response</span></div>
+        <div class="indent-3"><span class="tree-dir">Api/</span><span class="tree-desc">Controller khusus API</span></div>
+        <div class="indent-2"><span class="tree-dir">Models/</span><span class="tree-desc">Representasi tabel database</span></div>
+        <div class="indent-2"><span class="tree-dir">Services/</span><span class="tree-desc">Logic bisnis eksternal (FatSecret)</span></div>
+        <div class="indent-1"><span class="tree-dir">database/</span></div>
+        <div class="indent-2"><span class="tree-dir">migrations/</span><span class="tree-desc">Skema tabel database</span></div>
+        <div class="indent-2"><span class="tree-dir">seeders/</span><span class="tree-desc">Data awal (user admin, makanan, dll)</span></div>
+        <div class="indent-1"><span class="tree-dir">resources/views/</span><span class="tree-desc">Tampilan HTML (Blade template)</span></div>
+        <div class="indent-1"><span class="tree-dir">routes/</span></div>
+        <div class="indent-2"><span class="tree-file">web.php</span><span class="tree-desc">Route untuk browser</span></div>
+        <div class="indent-2"><span class="tree-file">api.php</span><span class="tree-desc">Route untuk REST API (IoT)</span></div>
+        <div class="indent-1"><span class="tree-file">documentation.html</span><span class="tree-desc">← File ini</span></div>
+      </div>
+    </div>
+
+    <!-- ==================== MIGRATIONS ==================== -->
+    <div class="section" id="migrations">
+      <div class="section-title"><span class="dot"></span> Migrations (Skema Database)</div>
+      <div class="section-desc">Migration adalah blueprint tabel database. Jalankan dengan <code>php artisan migrate</code>. Urutan migration penting karena ada foreign key antar tabel.</div>
+
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Tabel: users</span>
+          <span class="card-path">0001_01_01_000000_create_users_table.php</span>
+        </div>
+        <div class="card-body">
+          <table class="field-table">
+            <thead><tr><th>Kolom</th><th>Tipe</th><th>Keterangan</th></tr></thead>
+            <tbody>
+              <tr><td>id</td><td><span class="field-type">bigint</span></td><td>Primary key, auto increment</td></tr>
+              <tr><td>role</td><td><span class="field-type">enum</span></td><td>admin / pengguna (default: pengguna)</td></tr>
+              <tr><td>name</td><td><span class="field-type">string</span></td><td>Nama lengkap</td></tr>
+              <tr><td>email</td><td><span class="field-type">string</span></td><td>Unique, digunakan untuk login</td></tr>
+              <tr><td>password</td><td><span class="field-type">string</span></td><td>Di-hash otomatis oleh Laravel</td></tr>
+              <tr><td>gambar</td><td><span class="field-type">string?</span></td><td>Path foto profil (nullable)</td></tr>
+              <tr><td>no_telp</td><td><span class="field-type">string?</span></td><td>Nomor telepon</td></tr>
+              <tr><td>jenis_kel</td><td><span class="field-type">enum?</span></td><td>L (Laki-laki) / P (Perempuan)</td></tr>
+              <tr><td>tgl_lahir</td><td><span class="field-type">date?</span></td><td>Tanggal lahir (untuk hitung umur)</td></tr>
+              <tr><td>alamat</td><td><span class="field-type">string?</span></td><td>Alamat lengkap</td></tr>
+              <tr><td>jabatan</td><td><span class="field-type">string?</span></td><td>Jabatan/profesi</td></tr>
+              <tr><td>timestamps</td><td><span class="field-type">datetime</span></td><td>created_at, updated_at</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Tabel: kategori</span>
+          <span class="card-path">2026_04_19_000002_create_kategoris_table.php</span>
+        </div>
+        <div class="card-body">
+          <table class="field-table">
+            <thead><tr><th>Kolom</th><th>Tipe</th><th>Keterangan</th></tr></thead>
+            <tbody>
+              <tr><td>id</td><td><span class="field-type">bigint</span></td><td>Primary key</td></tr>
+              <tr><td>kategori_bmi</td><td><span class="field-type">string</span></td><td>Nama kategori: Kurus, Normal, Gemuk</td></tr>
+              <tr><td>tips</td><td><span class="field-type">text?</span></td><td>Tips kesehatan untuk kategori ini</td></tr>
+              <tr><td>user_id</td><td><span class="field-type">foreignId</span></td><td>FK → users (cascade delete)</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Tabel: ukur (Pengukuran)</span>
+          <span class="card-path">2026_04_19_000003_create_ukurs_table.php</span>
+        </div>
+        <div class="card-body">
+          <table class="field-table">
+            <thead><tr><th>Kolom</th><th>Tipe</th><th>Keterangan</th></tr></thead>
+            <tbody>
+              <tr><td>id</td><td><span class="field-type">bigint</span></td><td>Primary key</td></tr>
+              <tr><td>tgl_ukur</td><td><span class="field-type">date</span></td><td>Tanggal pengukuran</td></tr>
+              <tr><td>tinggi</td><td><span class="field-type">decimal(5,2)</span></td><td>Tinggi badan dalam cm</td></tr>
+              <tr><td>berat</td><td><span class="field-type">decimal(5,2)</span></td><td>Berat badan dalam kg</td></tr>
+              <tr><td>tensi_kon</td><td><span class="field-type">integer</span></td><td>Tekanan darah sistolik (mmHg)</td></tr>
+              <tr><td>tensi_rel</td><td><span class="field-type">integer</span></td><td>Tekanan darah diastolik (mmHg)</td></tr>
+              <tr><td>bmi</td><td><span class="field-type">decimal(5,2)</span></td><td>Nilai BMI = berat / (tinggi/100)²</td></tr>
+              <tr><td>kategori_id</td><td><span class="field-type">foreignId</span></td><td>FK → kategori (cascade delete)</td></tr>
+              <tr><td>user_id</td><td><span class="field-type">foreignId</span></td><td>FK → users (cascade delete)</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Tabel: makanan</span>
+          <span class="card-path">2026_04_19_000004 + 000006</span>
+        </div>
+        <div class="card-body">
+          <table class="field-table">
+            <thead><tr><th>Kolom</th><th>Tipe</th><th>Keterangan</th></tr></thead>
+            <tbody>
+              <tr><td>id</td><td><span class="field-type">bigint</span></td><td>Primary key</td></tr>
+              <tr><td>nama_makanan</td><td><span class="field-type">string</span></td><td>Nama makanan</td></tr>
+              <tr><td>deskripsi</td><td><span class="field-type">text?</span></td><td>Deskripsi singkat</td></tr>
+              <tr><td>kalori</td><td><span class="field-type">integer</span></td><td>Kandungan kalori (kcal)</td></tr>
+              <tr><td>energi</td><td><span class="field-type">integer</span></td><td>Energi (kJ), sama dengan kalori</td></tr>
+              <tr><td>lemak</td><td><span class="field-type">decimal(8,2)</span></td><td>Kandungan lemak (gram)</td></tr>
+              <tr><td>protein</td><td><span class="field-type">decimal(8,2)</span></td><td>Kandungan protein (gram)</td></tr>
+              <tr><td>karbohidrat</td><td><span class="field-type">decimal(8,2)</span></td><td>Kandungan karbohidrat (gram)</td></tr>
+              <tr><td>waktu_makan</td><td><span class="field-type">enum</span></td><td>pagi / siang / malam / snack</td></tr>
+              <tr><td>gambar_mk</td><td><span class="field-type">string?</span></td><td>URL gambar makanan</td></tr>
+              <tr><td>user_id</td><td><span class="field-type">foreignId</span></td><td>FK → users (admin yang menambahkan)</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Tabel: suka (Pivot)</span>
+            <span class="card-path">000005_create_suka_table.php</span>
+          </div>
+          <div class="card-body">
+            <table class="field-table">
+              <thead><tr><th>Kolom</th><th>Tipe</th><th>Keterangan</th></tr></thead>
+              <tbody>
+                <tr><td>user_id</td><td><span class="field-type">foreignId</span></td><td>FK → users</td></tr>
+                <tr><td>makanan_id</td><td><span class="field-type">foreignId</span></td><td>FK → makanan</td></tr>
+              </tbody>
+            </table>
+            <div class="callout callout-info" style="margin-top:12px">Tabel pivot many-to-many antara users dan makanan. Composite PK: (user_id, makanan_id).</div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Tabel: blogs</span>
+            <span class="card-path">2026_04_19_094503_create_blogs_table.php</span>
+          </div>
+          <div class="card-body">
+            <table class="field-table">
+              <thead><tr><th>Kolom</th><th>Tipe</th><th>Keterangan</th></tr></thead>
+              <tbody>
+                <tr><td>id</td><td><span class="field-type">bigint</span></td><td>Primary key</td></tr>
+                <tr><td>title</td><td><span class="field-type">string</span></td><td>Judul artikel</td></tr>
+                <tr><td>short_desc</td><td><span class="field-type">text</span></td><td>Ringkasan singkat</td></tr>
+                <tr><td>url</td><td><span class="field-type">string</span></td><td>Link ke artikel sumber</td></tr>
+                <tr><td>user_id</td><td><span class="field-type">foreignId</span></td><td>FK → users (admin pembuat)</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== MODELS ==================== -->
+    <div class="section" id="models">
+      <div class="section-title"><span class="dot"></span> Models</div>
+      <div class="section-desc">Model merepresentasikan tabel database dan mendefinisikan relasi antar tabel. Setiap model berada di <code>app/Models/</code>.</div>
+
+      <div class="card">
+        <div class="card-header"><span class="card-title">User</span><span class="card-path">app/Models/User.php</span></div>
+        <div class="card-body">
+          <div style="margin-bottom:12px">
+            <div><strong style="font-size:12px;color:var(--gray-500)">FILLABLE:</strong> <code>name, email, password, role, gambar, no_telp, jenis_kel, tgl_lahir, alamat, jabatan</code></div>
+            <div style="margin-top:8px"><strong style="font-size:12px;color:var(--gray-500)">ACCESSOR:</strong> <code>getUsiaAttribute()</code> — menghitung umur dari <code>tgl_lahir</code></div>
+            <div style="margin-top:8px"><strong style="font-size:12px;color:var(--gray-500)">METHOD:</strong> <code>isAdmin()</code> — return <code>true</code> jika role = 'admin'</div>
+          </div>
+          <div>
+            <strong style="font-size:12px;color:var(--gray-500)">RELASI:</strong>
+            <span class="rel"><span class="rel-type">hasMany</span> Ukur</span>
+            <span class="rel"><span class="rel-type">belongsToMany</span> Makanan via suka</span>
+          </div>
+          <pre><code class="language-php">// Contoh penggunaan di controller
+$user = auth()->user();
+$user->isAdmin();         // true / false
+$user->usia;              // umur dalam tahun (accessor)
+$user->ukur()->latest()->first(); // pengukuran terbaru
+$user->makananSuka;       // koleksi makanan yang disukai</code></pre>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><span class="card-title">Ukur</span><span class="card-path">app/Models/Ukur.php</span></div>
+        <div class="card-body">
+          <div style="margin-bottom:12px">
+            <div><strong style="font-size:12px;color:var(--gray-500)">FILLABLE:</strong> <code>tgl_ukur, tinggi, berat, tensi_kon, tensi_rel, bmi, kategori_id, user_id</code></div>
+            <div style="margin-top:8px"><strong style="font-size:12px;color:var(--gray-500)">CASTS:</strong> <code>tgl_ukur → date</code>, <code>tinggi/berat/bmi → decimal:2</code></div>
+          </div>
+          <div>
+            <strong style="font-size:12px;color:var(--gray-500)">RELASI:</strong>
+            <span class="rel"><span class="rel-type">belongsTo</span> User</span>
+            <span class="rel"><span class="rel-type">belongsTo</span> Kategori</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><span class="card-title">Makanan</span><span class="card-path">app/Models/Makanan.php</span></div>
+        <div class="card-body">
+          <div style="margin-bottom:12px">
+            <div><strong style="font-size:12px;color:var(--gray-500)">FILLABLE:</strong> <code>gambar_mk, nama_makanan, deskripsi, energi, kalori, lemak, protein, karbohidrat, waktu_makan, user_id</code></div>
+            <div style="margin-top:8px"><strong style="font-size:12px;color:var(--gray-500)">ACCESSOR:</strong> <code>getJumlahSukaAttribute()</code> — total user yang menyukai</div>
+          </div>
+          <div>
+            <strong style="font-size:12px;color:var(--gray-500)">RELASI:</strong>
+            <span class="rel"><span class="rel-type">belongsTo</span> User (as admin)</span>
+            <span class="rel"><span class="rel-type">belongsToMany</span> User via suka</span>
+          </div>
+          <pre><code class="language-php">// Eager loading di controller
+Makanan::withCount('disukai')->with('admin')->get();
+// disukai_count otomatis tersedia di hasil query</code></pre>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header"><span class="card-title">Kategori</span><span class="card-path">app/Models/Kategori.php</span></div>
+          <div class="card-body">
+            <div><strong style="font-size:12px;color:var(--gray-500)">FILLABLE:</strong> <code>kategori_bmi, tips, user_id</code></div>
+            <div style="margin-top:8px">
+              <span class="rel"><span class="rel-type">belongsTo</span> User</span>
+              <span class="rel"><span class="rel-type">hasMany</span> Ukur</span>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><span class="card-title">Blog</span><span class="card-path">app/Models/Blog.php</span></div>
+          <div class="card-body">
+            <div><strong style="font-size:12px;color:var(--gray-500)">FILLABLE:</strong> <code>title, short_desc, url, user_id</code></div>
+            <div style="margin-top:8px">
+              <span class="rel"><span class="rel-type">belongsTo</span> User (as author)</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== ROUTES WEB ==================== -->
+    <div class="section" id="routes-web">
+      <div class="section-title"><span class="dot"></span> Web Routes</div>
+      <div class="section-desc">Semua route web ada di <code>routes/web.php</code>. Route dibagi tiga kelompok: publik, guest only, dan auth (login).</div>
+
+      <div class="card">
+        <div class="card-header"><span class="card-title">Publik (tanpa login)</span></div>
+        <div class="card-body">
+          <table>
+            <thead><tr><th>Method</th><th>URL</th><th>Name</th><th>Keterangan</th></tr></thead>
+            <tbody>
+              <tr><td><span class="method-get">GET</span></td><td><code class="route">/</code></td><td><code class="name">landing</code></td><td>Landing page</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><span class="card-title">Guest Only (belum login)</span></div>
+        <div class="card-body">
+          <table>
+            <thead><tr><th>Method</th><th>URL</th><th>Name</th><th>Keterangan</th></tr></thead>
+            <tbody>
+              <tr><td><span class="method-get">GET</span></td><td><code class="route">/login</code></td><td><code class="name">login</code></td><td>Form login</td></tr>
+              <tr><td><span class="method-post">POST</span></td><td><code class="route">/login</code></td><td>—</td><td>Proses login</td></tr>
+              <tr><td><span class="method-get">GET</span></td><td><code class="route">/register</code></td><td><code class="name">register</code></td><td>Form registrasi</td></tr>
+              <tr><td><span class="method-post">POST</span></td><td><code class="route">/register</code></td><td>—</td><td>Proses registrasi</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><span class="card-title">Auth — Pengguna Umum</span></div>
+        <div class="card-body">
+          <table>
+            <thead><tr><th>Method</th><th>URL</th><th>Name</th><th>Keterangan</th></tr></thead>
+            <tbody>
+              <tr><td><span class="method-get">GET</span></td><td><code class="route">/dashboard</code></td><td><code class="name">dashboard</code></td><td>Dashboard utama</td></tr>
+              <tr><td><span class="method-get">GET</span></td><td><code class="route">/monitoring</code></td><td><code class="name">monitoring</code></td><td>Riwayat pengukuran</td></tr>
+              <tr><td><span class="method-get">GET</span></td><td><code class="route">/rekomendasi</code></td><td><code class="name">rekomendasi</code></td><td>Rekomendasi makanan</td></tr>
+              <tr><td><span class="method-get">GET</span></td><td><code class="route">/makanan</code></td><td><code class="name">makanan.index</code></td><td>Daftar makanan</td></tr>
+              <tr><td><span class="method-post">POST</span></td><td><code class="route">/makanan/{makanan}/suka</code></td><td><code class="name">makanan.suka</code></td><td>Toggle favorit (AJAX)</td></tr>
+              <tr><td><span class="method-post">POST</span></td><td><code class="route">/logout</code></td><td><code class="name">logout</code></td><td>Logout</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><span class="card-title">Auth — Admin Only</span></div>
+        <div class="card-body">
+          <table>
+            <thead><tr><th>Method</th><th>URL</th><th>Name</th><th>Keterangan</th></tr></thead>
+            <tbody>
+              <tr><td><span class="method-get">GET</span></td><td><code class="route">/admin/pengguna</code></td><td><code class="name">admin.pengguna</code></td><td>Daftar pengguna + data kesehatan</td></tr>
+              <tr><td><span class="method-get">GET</span></td><td><code class="route">/admin/manage-makanan</code></td><td><code class="name">admin.manage-makanan.index</code></td><td>Kelola makanan</td></tr>
+              <tr><td><span class="method-delete">DELETE</span></td><td><code class="route">/admin/manage-makanan/{makanan}</code></td><td><code class="name">admin.manage-makanan.destroy</code></td><td>Hapus makanan</td></tr>
+              <tr><td><span class="method-get">GET</span></td><td><code class="route">/admin/manage-makanan/report</code></td><td><code class="name">admin.manage-makanan.report</code></td><td>Download PDF makanan</td></tr>
+              <tr><td><span class="method-get">GET</span></td><td><code class="route">/admin/report/all</code></td><td><code class="name">admin.report.all</code></td><td>Download PDF semua pengguna</td></tr>
+              <tr><td><span class="method-get">GET</span></td><td><code class="route">/admin/report/user/{user}</code></td><td><code class="name">admin.report.user</code></td><td>Download PDF per pengguna</td></tr>
+              <tr><td><span class="method-get">GET</span></td><td><code class="route">/admin/cari-makanan</code></td><td><code class="name">admin.food-search</code></td><td>Cari makanan FatSecret</td></tr>
+              <tr><td><span class="method-post">POST</span></td><td><code class="route">/admin/cari-makanan</code></td><td><code class="name">admin.food-search.store</code></td><td>Simpan makanan dari FatSecret</td></tr>
+              <tr><td><span class="method-get">GET</span></td><td><code class="route">/admin/user</code></td><td><code class="name">admin.user.index</code></td><td>Daftar user (CRUD resource)</td></tr>
+              <tr><td><span class="method-get">GET</span></td><td><code class="route">/admin/blog</code></td><td><code class="name">admin.blog.index</code></td><td>Daftar blog (CRUD resource)</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== ROUTES API ==================== -->
+    <div class="section" id="routes-api">
+      <div class="section-title"><span class="dot"></span> API Routes</div>
+      <div class="section-desc">Route API ada di <code>routes/api.php</code>. Diakses via prefix <code>/api/</code>. Digunakan oleh perangkat IoT untuk mengirim data pengukuran.</div>
+      <div class="card">
+        <div class="card-header"><span class="card-title">Endpoint API</span></div>
+        <div class="card-body">
+          <table>
+            <thead><tr><th>Method</th><th>URL</th><th>Controller</th><th>Keterangan</th></tr></thead>
+            <tbody>
+              <tr><td><span class="method-post">POST</span></td><td><code class="route">/api/ukur</code></td><td><code class="name">Api\UkurController@store</code></td><td>Kirim data pengukuran dari IoT</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== CONTROLLERS ==================== -->
+    <div class="section" id="ctrl-auth">
+      <div class="section-title"><span class="dot"></span> AuthController</div>
+      <div class="section-desc">Menangani proses autentikasi: login, registrasi, dan logout.</div>
+      <div class="card">
+        <div class="card-header"><span class="card-title">Methods</span><span class="card-path">app/Http/Controllers/AuthController.php</span></div>
+        <div class="card-body">
+          <ul class="method-list">
+            <li class="method-item">
+              <span class="method-name">showLogin()</span>
+              <span class="method-desc">Menampilkan halaman form login. Jika sudah login, redirect ke dashboard.</span>
+            </li>
+            <li class="method-item">
+              <span class="method-name">login(Request)</span>
+              <span class="method-desc">Memvalidasi email & password, lalu memanggil <code>Auth::attempt()</code>. Jika berhasil, redirect ke dashboard. Jika gagal, kembali dengan pesan error.</span>
+            </li>
+            <li class="method-item">
+              <span class="method-name">showRegister()</span>
+              <span class="method-desc">Menampilkan halaman form registrasi.</span>
+            </li>
+            <li class="method-item">
+              <span class="method-name">register(Request)</span>
+              <span class="method-desc">Validasi data (name, email unik, password min 8 karakter, konfirmasi password, jenis kelamin, tgl lahir), buat user baru, otomatis login, redirect dashboard.</span>
+            </li>
+            <li class="method-item">
+              <span class="method-name">logout(Request)</span>
+              <span class="method-desc">Logout user, invalidate session, redirect ke login.</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="section" id="ctrl-dashboard">
+      <div class="section-title"><span class="dot"></span> DashboardController</div>
+      <div class="section-desc">Mengumpulkan semua data untuk halaman dashboard utama pengguna.</div>
+      <div class="card">
+        <div class="card-header"><span class="card-title">Methods</span><span class="card-path">app/Http/Controllers/DashboardController.php</span></div>
+        <div class="card-body">
+          <ul class="method-list">
+            <li class="method-item">
+              <span class="method-name">index()</span>
+              <span class="method-desc">
+                Mengambil: pengukuran terkini, total pengukuran, 6 log terbaru (untuk sidebar), data tren BMI, rekomendasi makanan berdasarkan kategori BMI (Gemuk → kalori rendah, Kurus → kalori tinggi, Normal → protein tinggi), 4 blog tips terbaru, stats admin (total user & makanan).
+              </span>
+            </li>
+          </ul>
+          <pre><code class="language-php">// Alur rekomendasi makanan berdasarkan BMI
+if ($kategori === 'Gemuk')       → sortBy('kalori') ascending (rendah kalori)
+if ($kategori === 'Kurus')       → sortByDesc('kalori') (tinggi kalori)
+if ($kategori === 'Normal')      → sortByDesc('protein') (tinggi protein)</code></pre>
+        </div>
+      </div>
+    </div>
+
+    <div class="section" id="ctrl-monitoring">
+      <div class="section-title"><span class="dot"></span> MonitoringController</div>
+      <div class="section-desc">Menampilkan riwayat lengkap pengukuran pengguna yang sedang login.</div>
+      <div class="card">
+        <div class="card-header"><span class="card-title">Methods</span><span class="card-path">app/Http/Controllers/MonitoringController.php</span></div>
+        <div class="card-body">
+          <ul class="method-list">
+            <li class="method-item">
+              <span class="method-name">index(Request)</span>
+              <span class="method-desc">Mengambil pengukuran terkini, log satu per hari (untuk grafik tren), dan semua log paginate 10 (tabel riwayat lengkap).</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="section" id="ctrl-rekomendasi">
+      <div class="section-title"><span class="dot"></span> RekomendasiController</div>
+      <div class="section-desc">Menghitung skor rekomendasi makanan menggunakan algoritma Euclidean distance terhadap rasio makro ideal.</div>
+      <div class="card">
+        <div class="card-header"><span class="card-title">Methods</span><span class="card-path">app/Http/Controllers/RekomendasiController.php</span></div>
+        <div class="card-body">
+          <ul class="method-list">
+            <li class="method-item">
+              <span class="method-name">index()</span>
+              <span class="method-desc">
+                Menghitung skor setiap makanan berdasarkan rasio makro (Protein:Karbo:Lemak = 70:15:15 sebagai target ideal), lalu memberi bonus skor berdasarkan kategori BMI. Mengirim data ke view beserta alokasi porsi kalori per sesi makan (pagi 25%, siang 35%, malam 30%, snack 10%).
+              </span>
+            </li>
+          </ul>
+          <pre><code class="language-php">// Algoritma scoring (Euclidean distance)
+$target = [70, 15, 15]; // protein%, karbo%, lemak%
+$distance = sqrt(
+  pow($proteinPct - $target[0], 2) +
+  pow($karboPct   - $target[1], 2) +
+  pow($lemakPct   - $target[2], 2)
+);
+$skor = 100 - $distance; // skor makin tinggi = makin cocok</code></pre>
+        </div>
+      </div>
+    </div>
+
+    <div class="section" id="ctrl-makanan">
+      <div class="section-title"><span class="dot"></span> MakananController</div>
+      <div class="section-desc">Menampilkan daftar makanan dan menangani toggle favorit via AJAX.</div>
+      <div class="card">
+        <div class="card-header"><span class="card-title">Methods</span><span class="card-path">app/Http/Controllers/MakananController.php</span></div>
+        <div class="card-body">
+          <ul class="method-list">
+            <li class="method-item">
+              <span class="method-name">index()</span>
+              <span class="method-desc">Mengambil semua makanan beserta status <em>disukai</em> oleh user yang login, dikelompokkan per sesi (pagi, siang, malam, snack).</span>
+            </li>
+            <li class="method-item">
+              <span class="method-name">toggleSuka(Request, Makanan)</span>
+              <span class="method-desc">
+                <span class="method-tag tag-ajax">AJAX</span>&nbsp;
+                Mengecek apakah user sudah menyukai makanan. Jika sudah → <code>detach()</code>, jika belum → <code>attach()</code>. Mengembalikan JSON: <code>&#123; liked: bool, count: int &#125;</code>.
+              </span>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="section" id="ctrl-pengguna">
+      <div class="section-title"><span class="dot"></span> PenggunaController</div>
+      <div class="section-desc">Admin: Menampilkan ringkasan data kesehatan semua pengguna.</div>
+      <div class="card">
+        <div class="card-header"><span class="card-title">Methods</span><span class="card-path">app/Http/Controllers/PenggunaController.php</span></div>
+        <div class="card-body">
+          <ul class="method-list">
+            <li class="method-item">
+              <span class="method-name">index()</span>
+              <span class="method-desc">
+                <span class="method-tag tag-admin">Admin</span>&nbsp;
+                Mengambil semua user dengan role 'pengguna', beserta pengukuran terbaru (BMI, tensi), umur, dan jumlah makanan favorit. Menampilkan tabel ringkasan.
+              </span>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="section" id="ctrl-user">
+      <div class="section-title"><span class="dot"></span> UserController</div>
+      <div class="section-desc">Admin: CRUD lengkap untuk manajemen akun pengguna.</div>
+      <div class="card">
+        <div class="card-header"><span class="card-title">Methods (Resource)</span><span class="card-path">app/Http/Controllers/UserController.php</span></div>
+        <div class="card-body">
+          <ul class="method-list">
+            <li class="method-item"><span class="method-name">index()</span><span class="method-desc"><span class="method-tag tag-admin">Admin</span>&nbsp; Daftar semua user, paginate 10, dengan jumlah pengukuran (withCount ukur).</span></li>
+            <li class="method-item"><span class="method-name">create()</span><span class="method-desc"><span class="method-tag tag-admin">Admin</span>&nbsp; Form tambah user baru.</span></li>
+            <li class="method-item"><span class="method-name">store(Request)</span><span class="method-desc"><span class="method-tag tag-admin">Admin</span>&nbsp; Validasi dan simpan user baru. Password di-hash otomatis.</span></li>
+            <li class="method-item"><span class="method-name">edit(User)</span><span class="method-desc"><span class="method-tag tag-admin">Admin</span>&nbsp; Form edit user.</span></li>
+            <li class="method-item"><span class="method-name">update(Request, User)</span><span class="method-desc"><span class="method-tag tag-admin">Admin</span>&nbsp; Update data user. Password hanya diupdate jika diisi.</span></li>
+            <li class="method-item"><span class="method-name">destroy(User)</span><span class="method-desc"><span class="method-tag tag-admin">Admin</span>&nbsp; Hapus user. Mencegah admin menghapus akunnya sendiri (<code>abort_if</code>).</span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="section" id="ctrl-blog">
+      <div class="section-title"><span class="dot"></span> BlogController</div>
+      <div class="section-desc">Admin: CRUD untuk artikel/tips kesehatan yang tampil di dashboard.</div>
+      <div class="card">
+        <div class="card-header"><span class="card-title">Methods (Resource)</span><span class="card-path">app/Http/Controllers/BlogController.php</span></div>
+        <div class="card-body">
+          <ul class="method-list">
+            <li class="method-item"><span class="method-name">index()</span><span class="method-desc"><span class="method-tag tag-admin">Admin</span>&nbsp; Daftar semua blog dengan info author, terbaru dulu.</span></li>
+            <li class="method-item"><span class="method-name">create()</span><span class="method-desc"><span class="method-tag tag-admin">Admin</span>&nbsp; Form tambah blog.</span></li>
+            <li class="method-item"><span class="method-name">store(Request)</span><span class="method-desc"><span class="method-tag tag-admin">Admin</span>&nbsp; Validasi (title, short_desc, url) lalu simpan dengan <code>user_id</code> = auth user.</span></li>
+            <li class="method-item"><span class="method-name">edit(Blog)</span><span class="method-desc"><span class="method-tag tag-admin">Admin</span>&nbsp; Form edit blog.</span></li>
+            <li class="method-item"><span class="method-name">update(Request, Blog)</span><span class="method-desc"><span class="method-tag tag-admin">Admin</span>&nbsp; Update data blog.</span></li>
+            <li class="method-item"><span class="method-name">destroy(Blog)</span><span class="method-desc"><span class="method-tag tag-admin">Admin</span>&nbsp; Hapus blog.</span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="section" id="ctrl-foodsearch">
+      <div class="section-title"><span class="dot"></span> FoodSearchController</div>
+      <div class="section-desc">Admin: Mencari makanan dari FatSecret API dan menyimpannya ke database lokal.</div>
+      <div class="card">
+        <div class="card-header"><span class="card-title">Methods</span><span class="card-path">app/Http/Controllers/FoodSearchController.php</span></div>
+        <div class="card-body">
+          <ul class="method-list">
+            <li class="method-item">
+              <span class="method-name">index(Request)</span>
+              <span class="method-desc">
+                <span class="method-tag tag-admin">Admin</span>&nbsp;
+                Mengambil query pencarian dan halaman dari request, memanggil <code>FatSecretService::search()</code>, menampilkan 20 makanan per halaman dengan pagination.
+              </span>
+            </li>
+            <li class="method-item">
+              <span class="method-name">store(Request)</span>
+              <span class="method-desc">
+                <span class="method-tag tag-admin">Admin</span>&nbsp;
+                Validasi dan simpan makanan ke tabel <code>makanan</code> dengan field: nama_makanan, deskripsi, kalori, lemak, protein, karbohidrat, waktu_makan. Field <code>energi</code> diisi sama dengan <code>kalori</code>.
+              </span>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="section" id="ctrl-managemakanan">
+      <div class="section-title"><span class="dot"></span> ManageMakananController</div>
+      <div class="section-desc">Admin: Mengelola data makanan di database dan menghasilkan laporan PDF.</div>
+      <div class="card">
+        <div class="card-header"><span class="card-title">Methods</span><span class="card-path">app/Http/Controllers/ManageMakananController.php</span></div>
+        <div class="card-body">
+          <ul class="method-list">
+            <li class="method-item">
+              <span class="method-name">index()</span>
+              <span class="method-desc"><span class="method-tag tag-admin">Admin</span>&nbsp; Daftar semua makanan dengan jumlah favorit dan admin penambah, paginate 15.</span>
+            </li>
+            <li class="method-item">
+              <span class="method-name">destroy(Makanan)</span>
+              <span class="method-desc"><span class="method-tag tag-admin">Admin</span>&nbsp; Hapus relasi pivot (<code>disukai()->detach()</code>) lalu hapus makanan.</span>
+            </li>
+            <li class="method-item">
+              <span class="method-name">report()</span>
+              <span class="method-desc">
+                <span class="method-tag tag-admin">Admin</span>&nbsp;
+                <span class="method-tag tag-pdf">PDF</span>&nbsp;
+                Generate PDF laporan makanan menggunakan DomPDF, diurutkan per waktu_makan lalu descending jumlah favorit. Download langsung ke browser.
+              </span>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="section" id="ctrl-report">
+      <div class="section-title"><span class="dot"></span> ReportController</div>
+      <div class="section-desc">Admin: Generate laporan PDF pengukuran pengguna.</div>
+      <div class="card">
+        <div class="card-header"><span class="card-title">Methods</span><span class="card-path">app/Http/Controllers/ReportController.php</span></div>
+        <div class="card-body">
+          <ul class="method-list">
+            <li class="method-item">
+              <span class="method-name">userReport(User)</span>
+              <span class="method-desc">
+                <span class="method-tag tag-admin">Admin</span>&nbsp;
+                <span class="method-tag tag-pdf">PDF</span>&nbsp;
+                Generate PDF A4 portrait untuk satu pengguna berisi profil dan seluruh riwayat pengukurannya.
+              </span>
+            </li>
+            <li class="method-item">
+              <span class="method-name">allReport()</span>
+              <span class="method-desc">
+                <span class="method-tag tag-admin">Admin</span>&nbsp;
+                <span class="method-tag tag-pdf">PDF</span>&nbsp;
+                Generate PDF A4 landscape berisi tabel semua pengguna dengan status BMI dan pengukuran terakhir.
+              </span>
+            </li>
+          </ul>
+          <pre><code class="language-php">// Cara generate PDF dengan DomPDF
+$pdf = Pdf::loadView('pdf.user-report', compact('user', 'ukurList'))
+    ->setPaper('a4', 'portrait');
+return $pdf->download('laporan.pdf');</code></pre>
+        </div>
+      </div>
+    </div>
+
+    <div class="section" id="ctrl-ukur">
+      <div class="section-title"><span class="dot"></span> Api/UkurController</div>
+      <div class="section-desc">Controller API untuk menerima data pengukuran dari perangkat IoT.</div>
+      <div class="card">
+        <div class="card-header"><span class="card-title">Methods</span><span class="card-path">app/Http/Controllers/Api/UkurController.php</span></div>
+        <div class="card-body">
+          <ul class="method-list">
+            <li class="method-item">
+              <span class="method-name">store(Request)</span>
+              <span class="method-desc">
+                <span class="method-tag tag-api">API</span>&nbsp;
+                Menerima data JSON, memvalidasi semua field, menghitung BMI, menentukan kategori, menyimpan ke tabel <code>ukur</code>, mengembalikan response JSON dengan data yang disimpan.
+              </span>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== SERVICE ==================== -->
+    <div class="section" id="service-fatsecret">
+      <div class="section-title"><span class="dot"></span> FatSecretService</div>
+      <div class="section-desc">Service class untuk integrasi FatSecret API. Menggunakan OAuth 2.0 Client Credentials flow.</div>
+      <div class="card">
+        <div class="card-header"><span class="card-title">Methods</span><span class="card-path">app/Services/FatSecretService.php</span></div>
+        <div class="card-body">
+          <ul class="method-list">
+            <li class="method-item">
+              <span class="method-name">token() <em style="font-size:11px;color:var(--gray-400)">[private]</em></span>
+              <span class="method-desc">Mengambil OAuth token dari FatSecret. Token di-cache selama 82.800 detik (~23 jam). Menggunakan <code>client_id</code> dan <code>client_secret</code> dari <code>config/services.php</code>.</span>
+            </li>
+            <li class="method-item">
+              <span class="method-name">search(query, page, perPage)</span>
+              <span class="method-desc">Mencari makanan di FatSecret. Parameter: query string, halaman (0-indexed!), jumlah per halaman. Mengembalikan array berisi <code>foods[]</code>, <code>total</code>, <code>page</code>, <code>per_page</code>.</span>
+            </li>
+            <li class="method-item">
+              <span class="method-name">parse(food) <em style="font-size:11px;color:var(--gray-400)">[private]</em></span>
+              <span class="method-desc">Parsing string <code>food_description</code> dari FatSecret dengan regex untuk mengekstrak nilai Calories, Fat, Carbs, dan Protein. FatSecret mengembalikan nutrisi sebagai string seperti <code>"Per 100g - Calories: 130kcal | Fat: 2.5g | Carbs: 20g | Protein: 5g"</code>.</span>
+            </li>
+          </ul>
+          <div class="callout callout-warn">
+            <strong>Perhatian:</strong> FatSecret API menggunakan halaman mulai dari <strong>0</strong> (bukan 1). Konversi: <code>$page = request('page', 1) - 1</code> di controller.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== VIEWS ==================== -->
+    <div class="section" id="views">
+      <div class="section-title"><span class="dot"></span> Struktur Views</div>
+      <div class="section-desc">Semua file tampilan berada di <code>resources/views/</code>. Menggunakan Blade template engine.</div>
+      <div class="tree">
+        <div><span class="tree-dir">resources/views/</span></div>
+        <div class="indent-1"><span class="tree-dir">layouts/</span></div>
+        <div class="indent-2"><span class="tree-file">app.blade.php</span><span class="tree-desc">Layout utama (sidebar + topbar) untuk halaman auth</span></div>
+        <div class="indent-2"><span class="tree-file">guest.blade.php</span><span class="tree-desc">Layout minimal untuk login & register</span></div>
+        <div class="indent-1"><span class="tree-dir">auth/</span></div>
+        <div class="indent-2"><span class="tree-file">login.blade.php</span><span class="tree-desc">Halaman form login</span></div>
+        <div class="indent-2"><span class="tree-file">register.blade.php</span><span class="tree-desc">Halaman form registrasi</span></div>
+        <div class="indent-1"><span class="tree-file">landing.blade.php</span><span class="tree-desc">Landing page publik + kalkulator BMI</span></div>
+        <div class="indent-1"><span class="tree-file">dashboard.blade.php</span><span class="tree-desc">Dashboard utama: BMI, tren, rekomendasi, tips</span></div>
+        <div class="indent-1"><span class="tree-file">monitoring.blade.php</span><span class="tree-desc">Riwayat pengukuran + grafik tren</span></div>
+        <div class="indent-1"><span class="tree-file">rekomendasi.blade.php</span><span class="tree-desc">Rekomendasi makanan berdasarkan BMI</span></div>
+        <div class="indent-1"><span class="tree-dir">makanan/</span></div>
+        <div class="indent-2"><span class="tree-file">index.blade.php</span><span class="tree-desc">Daftar makanan per sesi + tombol favorit (AJAX)</span></div>
+        <div class="indent-1"><span class="tree-dir">admin/</span></div>
+        <div class="indent-2"><span class="tree-file">pengguna.blade.php</span><span class="tree-desc">Tabel semua pengguna + data kesehatan + tombol print PDF</span></div>
+        <div class="indent-2"><span class="tree-file">food-search.blade.php</span><span class="tree-desc">Pencarian FatSecret + modal tambah ke menu</span></div>
+        <div class="indent-2"><span class="tree-dir">user/</span></div>
+        <div class="indent-3"><span class="tree-file">index.blade.php</span><span class="tree-desc">Manage user: daftar + pagination</span></div>
+        <div class="indent-3"><span class="tree-file">form.blade.php</span><span class="tree-desc">Form create/edit user (shared)</span></div>
+        <div class="indent-2"><span class="tree-dir">blog/</span></div>
+        <div class="indent-3"><span class="tree-file">index.blade.php</span><span class="tree-desc">Manage blog: daftar artikel</span></div>
+        <div class="indent-3"><span class="tree-file">form.blade.php</span><span class="tree-desc">Form create/edit blog (shared)</span></div>
+        <div class="indent-2"><span class="tree-dir">manage-makanan/</span></div>
+        <div class="indent-3"><span class="tree-file">index.blade.php</span><span class="tree-desc">Tabel makanan + hapus + button PDF report</span></div>
+        <div class="indent-1"><span class="tree-dir">pdf/</span><span class="tree-desc">Template untuk generate PDF (DomPDF, CSS inline)</span></div>
+        <div class="indent-2"><span class="tree-file">user-report.blade.php</span><span class="tree-desc">Laporan PDF satu pengguna: profil + riwayat ukur</span></div>
+        <div class="indent-2"><span class="tree-file">all-report.blade.php</span><span class="tree-desc">Laporan PDF semua pengguna (landscape)</span></div>
+        <div class="indent-2"><span class="tree-file">makanan-report.blade.php</span><span class="tree-desc">Laporan PDF data makanan + favorit</span></div>
+      </div>
+
+      <div class="callout callout-info" style="margin-top:16px">
+        <strong>Cara pakai layout:</strong> Setiap view auth menggunakan <code>@extends('layouts.app')</code>, lalu mengisi <code>@section('title', '...')</code> dan <code>@section('content') ... @endsection</code>. Layout membaca section dengan <code>@yield('content')</code>.
+      </div>
+    </div>
+
+    <!-- ==================== API IOT ==================== -->
+    <div class="section" id="api-iot">
+      <div class="section-title"><span class="dot"></span> IoT API — POST Pengukuran</div>
+      <div class="section-desc">Endpoint ini digunakan perangkat IoT (sensor berat/tinggi badan) untuk mengirim data pengukuran ke sistem.</div>
+
+      <div class="card">
+        <div class="card-header"><span class="card-title">Endpoint</span></div>
+        <div class="card-body">
+          <table>
+            <tr><th style="width:120px">Method</th><td><span class="method-post">POST</span></td></tr>
+            <tr><th>URL</th><td><code class="route">http://newinstishape.test/api/ukur</code></td></tr>
+            <tr><th>Auth</th><td>Tidak diperlukan (no CSRF, no session)</td></tr>
+            <tr><th>Content-Type</th><td><code>application/json</code></td></tr>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><span class="card-title">Request Body (JSON)</span></div>
+        <div class="card-body">
+          <table>
+            <thead><tr><th>Field</th><th>Tipe</th><th>Validasi</th><th>Keterangan</th></tr></thead>
+            <tbody>
+              <tr><td><code>user_id</code></td><td>integer</td><td>required, exists:users</td><td>ID pengguna yang diukur</td></tr>
+              <tr><td><code>berat</code></td><td>numeric</td><td>required, 1–300</td><td>Berat badan dalam kg</td></tr>
+              <tr><td><code>tinggi</code></td><td>numeric</td><td>required, 50–250</td><td>Tinggi badan dalam cm</td></tr>
+              <tr><td><code>tensi_kon</code></td><td>integer</td><td>required, 50–250</td><td>Tekanan darah sistolik</td></tr>
+              <tr><td><code>tensi_rel</code></td><td>integer</td><td>required, 30–150</td><td>Tekanan darah diastolik</td></tr>
+            </tbody>
+          </table>
+          <pre><code class="language-json">// Contoh request body
+{
+  "user_id": 2,
+  "berat": 72.5,
+  "tinggi": 170,
+  "tensi_kon": 120,
+  "tensi_rel": 80
+}</code></pre>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><span class="card-title">Response (JSON)</span></div>
+        <div class="card-body">
+          <pre><code class="language-json">// 201 Created — Berhasil
+{
+  "message": "Data ukur berhasil disimpan",
+  "data": {
+    "id": 15,
+    "user_id": 2,
+    "berat": 72.5,
+    "tinggi": 170,
+    "bmi": 25.09,
+    "tensi_kon": 120,
+    "tensi_rel": 80,
+    "kategori_id": 2,
+    "tgl_ukur": "2026-04-19",
+    "kategori": {
+      "id": 2,
+      "kategori_bmi": "Gemuk"
+    }
+  }
+}
+
+// 422 Unprocessable — Validasi gagal
+{
+  "message": "The berat field is required.",
+  "errors": {
+    "berat": ["The berat field is required."]
+  }
+}</code></pre>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><span class="card-title">Contoh Kirim dari Arduino / Python</span></div>
+        <div class="card-body">
+          <pre><code class="language-python"># Python (requests)
+import requests
+
+url = "http://newinstishape.test/api/ukur"
+payload = {
+    "user_id": 2,
+    "berat": 72.5,
+    "tinggi": 170,
+    "tensi_kon": 120,
+    "tensi_rel": 80
+}
+response = requests.post(url, json=payload)
+print(response.json())</code></pre>
+          <pre><code class="language-cpp">// Arduino (ESP8266/ESP32 dengan HTTPClient)
+HTTPClient http;
+http.begin("http://newinstishape.test/api/ukur");
+http.addHeader("Content-Type", "application/json");
+
+String body = "{\"user_id\":2,\"berat\":72.5,\"tinggi\":170,\"tensi_kon\":120,\"tensi_rel\":80}";
+int httpCode = http.POST(body);
+String response = http.getString();</code></pre>
+        </div>
+      </div>
+
+      <div class="callout callout-success">
+        <strong>Cara kerja BMI otomatis:</strong> Controller menghitung BMI = berat / (tinggi/100)². Jika BMI &lt; 18 → Kurus, 18–25 → Normal, &gt; 25 → Gemuk. Kategori otomatis di-assign saat data disimpan.
+      </div>
+    </div>
+
+    <!-- ==================== API FATSECRET ==================== -->
+    <div class="section" id="api-fatsecret">
+      <div class="section-title"><span class="dot"></span> FatSecret API Integration</div>
+      <div class="section-desc">FatSecret adalah database makanan global. Sistem menggunakan OAuth 2.0 untuk otentikasi dan mengambil data nutrisi makanan.</div>
+
+      <div class="card">
+        <div class="card-header"><span class="card-title">Cara Mendapatkan API Key</span></div>
+        <div class="card-body">
+          <ol style="font-size:13px; color:var(--gray-700); line-height:2.2; padding-left:16px;">
+            <li>Daftar di <strong>platform.fatsecret.com</strong></li>
+            <li>Buat aplikasi baru → dapatkan <code>Client ID</code> dan <code>Client Secret</code></li>
+            <li>Masukkan ke file <code>.env</code>:<br>
+              <code>FATSECRET_CLIENT_ID=xxx</code><br>
+              <code>FATSECRET_CLIENT_SECRET=xxx</code>
+            </li>
+          </ol>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><span class="card-title">Alur OAuth 2.0 (Client Credentials)</span></div>
+        <div class="card-body">
+          <pre><code class="language-php">// 1. Ambil token (FatSecretService::token)
+POST https://oauth.fatsecret.com/connect/token
+Content-Type: application/x-www-form-urlencoded
+
+grant_type=client_credentials
+&client_id={FATSECRET_CLIENT_ID}
+&client_secret={FATSECRET_CLIENT_SECRET}
+&scope=basic
+
+// Response: { "access_token": "...", "expires_in": 86400 }
+// Token di-cache Laravel selama 82800 detik (~23 jam)</code></pre>
+          <pre><code class="language-php">// 2. Cari makanan (FatSecretService::search)
+GET https://platform.fatsecret.com/rest/server.api
+    ?method=foods.search
+    &search_expression={query}
+    &page_number={page}       // 0-indexed!
+    &max_results={perPage}
+    &format=json
+Authorization: Bearer {access_token}
+
+// Response berisi array foods dengan food_description:
+// "Per 100g - Calories: 130kcal | Fat: 2.50g | Carbs: 25.30g | Protein: 3.20g"</code></pre>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><span class="card-title">Konfigurasi di Laravel</span></div>
+        <div class="card-body">
+          <pre><code class="language-php">// config/services.php
+'fatsecret' => [
+    'client_id'     => env('FATSECRET_CLIENT_ID'),
+    'client_secret' => env('FATSECRET_CLIENT_SECRET'),
+],</code></pre>
+          <pre><code class="language-php">// Penggunaan di controller (dependency injection)
+class FoodSearchController extends Controller
+{
+    public function __construct(private FatSecretService $fatSecret) {}
+
+    public function index(Request $request)
+    {
+        $page   = $request->input('page', 1) - 1; // konversi ke 0-indexed
+        $result = $this->fatSecret->search('nasi', $page, 20);
+        // $result['foods']  → array data makanan
+        // $result['total']  → total hasil pencarian
+        return view('admin.food-search', $result);
+    }
+}</code></pre>
+        </div>
+      </div>
+
+      <div class="callout callout-warn">
+        <strong>Penting:</strong> FatSecret API gratis untuk penggunaan dasar (Platform API). Rate limit berlaku. Jangan simpan token di database, gunakan Laravel Cache seperti yang sudah diimplementasikan di <code>FatSecretService::token()</code>.
+      </div>
+    </div>
+
+    <div style="border-top:1px solid var(--gray-200); padding-top:24px; margin-top:40px; text-align:center;">
+      <p style="font-size:12px; color:var(--gray-400)">InistiShape Technical Documentation &mdash; Dibuat untuk keperluan pembelajaran mahasiswa &mdash; &copy; 2026</p>
+    </div>
+
+  </div>
+</main>
+
+<script>
+// Active nav on scroll
+const sections = document.querySelectorAll('[id]');
+const navItems = document.querySelectorAll('.nav-item');
+window.addEventListener('scroll', () => {
+  let current = '';
+  sections.forEach(s => { if (window.scrollY >= s.offsetTop - 40) current = s.id; });
+  navItems.forEach(a => {
+    a.classList.toggle('active', a.getAttribute('href') === '#' + current);
+  });
+}, { passive: true });
+</script>
+
+</body>
+</html>

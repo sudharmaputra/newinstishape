@@ -2,31 +2,51 @@
 
 namespace App\Models;
 
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
-#[Fillable(['name', 'email', 'password'])]
+#[Fillable([
+    'name', 'email', 'password', 'role', 'gambar',
+    'no_telp', 'jenis_kel', 'tgl_lahir', 'alamat', 'jabatan',
+])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
 
-    /**
-     * Get the attributes that should be cast.
-     *
-     * @return array<string, string>
-     */
     protected function casts(): array
     {
         return [
             'email_verified_at' => 'datetime',
-            'password' => 'hashed',
+            'tgl_lahir'         => 'date',
+            'password'          => 'hashed',
         ];
+    }
+
+    public function getUsiaAttribute(): int
+    {
+        return $this->tgl_lahir?->age ?? 0;
+    }
+
+    public function isAdmin(): bool
+    {
+        return $this->role === 'admin';
+    }
+
+    public function ukur(): HasMany
+    {
+        return $this->hasMany(Ukur::class);
+    }
+
+    public function makananSuka(): BelongsToMany
+    {
+        return $this->belongsToMany(Makanan::class, 'suka', 'user_id', 'makanan_id');
     }
 }
