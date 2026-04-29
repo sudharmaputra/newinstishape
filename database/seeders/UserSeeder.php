@@ -11,9 +11,12 @@ class UserSeeder extends Seeder
     public function run(): void
     {
         User::create([
-            'name'     => 'Admin',
-            'email'    => 'admin@instishape.com',
-            'password' => Hash::make('password'),
+            'name'      => 'Admin',
+            'email'     => 'admin@instishape.com',
+            'password'  => Hash::make('password'),
+            'role'      => 'admin',
+            'jenis_kel' => 'L',
+            'tgl_lahir' => '1990-01-01',
         ]);
     }
 }

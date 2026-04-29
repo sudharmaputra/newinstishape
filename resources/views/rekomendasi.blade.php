@@ -38,7 +38,7 @@
         </div>
 
         {{-- TEE Summary — hanya muncul setelah pilih --}}
-        <div id="teeSummary" class="hidden flex-1 grid grid-cols-5 gap-3">
+        <div id="teeSummary" class="hidden flex-1 grid grid-cols-4 gap-3">
             <div class="text-center bg-purple-50 rounded-xl py-3 px-2">
                 <p class="text-xs text-gray-400 mb-0.5">TEE Dasar</p>
                 <p class="font-bold text-purple-600" id="infTee">–</p>
@@ -63,8 +63,7 @@
                 <p class="text-xs text-indigo-500 mb-0.5">🌙 Malam</p>
                 <p class="font-bold text-gray-700" id="infMalam">–</p>
                 <p class="text-xs text-gray-400">kal</p>
-            </div>
-        </div>
+            </div></div>
     </div>
 
     @if($ukurTerkini)
@@ -75,11 +74,18 @@
                 default  => 'bg-orange-100 text-orange-700',
             };
         @endphp
+        @php
+            $aturanLabel = match($kategori) {
+                'Kurus' => 'Protein Sedang/Tinggi · Karbo Sedang/Tinggi · Lemak Sedang/Tinggi',
+                'Gemuk' => 'Protein Sedang/Tinggi · Karbo Rendah/Sedang · Lemak Rendah/Sedang',
+                default => 'Semua makanan seimbang direkomendasikan',
+            };
+        @endphp
         <div class="mt-4 pt-4 border-t border-gray-50 flex items-center gap-2 text-xs text-gray-400">
             <span>Status:</span>
             <span class="px-2 py-0.5 rounded-full font-semibold {{ $badgeColor }}">BMI {{ $bmi }} — {{ $kategori }}</span>
             <span class="text-gray-300">·</span>
-            <span>Target rasio <strong class="text-gray-600">Karbo 70% : Protein 15% : Lemak 15%</strong></span>
+            <span>Aturan: <strong class="text-gray-600">{{ $aturanLabel }}</strong></span>
         </div>
     @endif
 </div>
@@ -106,10 +112,11 @@
 
 @push('scripts')
 <script>
-const gender = '{{ $gender }}';
-const usia   = {{ $usia }};
-const bb     = {{ $bb }};
-const tb     = {{ $tb }};
+const gender   = '{{ $gender }}';
+const usia     = {{ $usia }};
+const bb       = {{ $bb }};
+const tb       = {{ $tb }};
+const kategori = '{{ $kategori ?? '' }}';
 
 const paValues = {
     sangat_ringan: 1.0,
@@ -118,13 +125,12 @@ const paValues = {
     sangat_aktif:  gender === 'L' ? 1.48 : 1.45,
 };
 
-const porsi = { pagi: 0.25, siang: 0.35, malam: 0.30, snack: 0.10 };
-const sesiLabel = { pagi: '🌅 Sarapan Pagi', siang: '☀️ Makan Siang', malam: '🌙 Makan Malam', snack: '🍎 Camilan' };
+const porsi = { pagi: 0.30, siang: 0.40, malam: 0.30 };
+const sesiLabel = { pagi: '🌅 Sarapan Pagi', siang: '☀️ Makan Siang', malam: '🌙 Makan Malam' };
 const sesiColor = {
-    pagi:  { bg: 'bg-amber-50',   border: 'border-amber-100',   badge: 'bg-amber-100 text-amber-700',    bar: 'bg-amber-400',   dot: 'bg-amber-400'   },
-    siang: { bg: 'bg-blue-50',    border: 'border-blue-100',    badge: 'bg-blue-100 text-blue-700',      bar: 'bg-blue-400',    dot: 'bg-blue-400'    },
-    malam: { bg: 'bg-indigo-50',  border: 'border-indigo-100',  badge: 'bg-indigo-100 text-indigo-700',  bar: 'bg-indigo-400',  dot: 'bg-indigo-400'  },
-    snack: { bg: 'bg-emerald-50', border: 'border-emerald-100', badge: 'bg-emerald-100 text-emerald-700',bar: 'bg-emerald-400', dot: 'bg-emerald-400' },
+    pagi:  { bg: 'bg-amber-50',  border: 'border-amber-100',  badge: 'bg-amber-100 text-amber-700',   bar: 'bg-amber-400',  dot: 'bg-amber-400'  },
+    siang: { bg: 'bg-blue-50',   border: 'border-blue-100',   badge: 'bg-blue-100 text-blue-700',     bar: 'bg-blue-400',   dot: 'bg-blue-400'   },
+    malam: { bg: 'bg-indigo-50', border: 'border-indigo-100', badge: 'bg-indigo-100 text-indigo-700', bar: 'bg-indigo-400', dot: 'bg-indigo-400' },
 };
 
 // Semua makanan dengan skor (dari server)
@@ -149,37 +155,50 @@ function hitungTEE(pa) {
     return { tee: Math.round(tee), total: Math.round(tee * 1.1) };
 }
 
-// Skor gabungan: kedekatan kalori ke budget (60%) + kesesuaian rasio makro (40%)
+// Aturan klasifikasi per kategori BMI
+const ATURAN = {
+    Kurus:  { protein: ['Sedang','Tinggi'], karbohidrat: ['Sedang','Tinggi'], lemak: ['Sedang','Tinggi'] },
+    Normal: { protein: ['Rendah','Sedang','Tinggi'], karbohidrat: ['Rendah','Sedang','Tinggi'], lemak: ['Rendah','Sedang','Tinggi'] },
+    Gemuk:  { protein: ['Sedang','Tinggi'], karbohidrat: ['Rendah','Sedang'], lemak: ['Rendah','Sedang'] },
+};
+
+// Hanya makanan yang memenuhi KETIGA syarat yang bisa direkomendasikan.
+// Jika tidak lolos semua syarat → skor 0 (tidak akan dipilih).
 function hitungSkorMakanan(makanan, sesiKalori) {
-    // 1. Kalori score: makin dekat ke budget sesi, makin tinggi (0–1)
-    const selisih      = Math.abs(makanan.kalori - sesiKalori);
-    const kaloriScore  = Math.max(0, 1 - selisih / sesiKalori);
+    const aturan = ATURAN[kategori] || ATURAN['Normal'];
 
-    // 2. Macro ratio score: seberapa cocok rasio energi makro ke target 70:15:15
-    const karboKal   = makanan.karbohidrat * 4;
-    const proteinKal = makanan.protein * 4;
-    const lemakKal   = makanan.lemak * 9;
-    const totalKal   = karboKal + proteinKal + lemakKal || 1;
+    const lolos =
+        aturan.protein.includes(makanan.protein) &&
+        aturan.karbohidrat.includes(makanan.karbohidrat) &&
+        aturan.lemak.includes(makanan.lemak);
 
-    const karboRatio   = karboKal / totalKal;
-    const proteinRatio = proteinKal / totalKal;
-    const lemakRatio   = lemakKal / totalKal;
+    if (!lolos) return 0;
 
-    const distance   = Math.sqrt(
-        Math.pow(karboRatio - 0.70, 2) +
-        Math.pow(proteinRatio - 0.15, 2) +
-        Math.pow(lemakRatio - 0.15, 2)
-    );
-    const macroScore = 1 / (1 + distance);
+    // Diferensiasi antar makanan yang lolos: kedekatan kalori ke budget sesi
+    const selisih     = Math.abs(makanan.kalori - sesiKalori);
+    const kaloriScore = Math.max(0, 1 - selisih / sesiKalori);
 
-    // Gabungan: kalori 60%, makro 40%
-    return (kaloriScore * 0.6 + macroScore * 0.4) * 100;
+    return kaloriScore * 100;
 }
 
 
+const levelClass = {
+    Rendah: 'bg-emerald-50 text-emerald-600',
+    Sedang: 'bg-amber-50 text-amber-600',
+    Tinggi: 'bg-red-50 text-red-600',
+};
+
+function badgeMakro(label, nilai) {
+    const cls = levelClass[nilai] || 'bg-gray-50 text-gray-500';
+    return `<div class="${cls} rounded-xl py-2 px-1">
+        <p class="text-xs opacity-60 mb-0.5">${label}</p>
+        <p class="text-xs font-bold">${nilai}</p>
+    </div>`;
+}
+
 function renderKartu(makanan, rank, sesiKalori, skor, sesi) {
-    const c           = sesiColor[sesi];
-    const pctKalori   = Math.round((makanan.kalori / sesiKalori) * 100);
+    const c         = sesiColor[sesi];
+    const pctKalori = Math.round((makanan.kalori / sesiKalori) * 100);
 
     return `
         <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-5 flex flex-col gap-3">
@@ -190,7 +209,7 @@ function renderKartu(makanan, rank, sesiKalori, skor, sesi) {
                 </div>
                 <span class="shrink-0 text-xs font-bold px-2 py-1 rounded-lg ${c.badge}">${Math.round(skor)}%</span>
             </div>
-            <p class="text-xs text-gray-400 leading-relaxed">${makanan.deskripsi}</p>
+            <p class="text-xs text-gray-400 leading-relaxed">${makanan.deskripsi ?? ''}</p>
             <div class="flex items-center justify-between bg-gray-50 rounded-xl px-3 py-2">
                 <span class="text-xs text-gray-400">Kalori</span>
                 <div class="text-right">
@@ -199,18 +218,9 @@ function renderKartu(makanan, rank, sesiKalori, skor, sesi) {
                 </div>
             </div>
             <div class="grid grid-cols-3 gap-2 text-center">
-                <div class="bg-blue-50 rounded-xl py-2 px-1">
-                    <p class="text-xs text-gray-400 mb-0.5">Karbo</p>
-                    <p class="text-sm font-bold text-blue-600">${makanan.karbohidrat}g</p>
-                </div>
-                <div class="bg-emerald-50 rounded-xl py-2 px-1">
-                    <p class="text-xs text-gray-400 mb-0.5">Protein</p>
-                    <p class="text-sm font-bold text-emerald-600">${makanan.protein}g</p>
-                </div>
-                <div class="bg-orange-50 rounded-xl py-2 px-1">
-                    <p class="text-xs text-gray-400 mb-0.5">Lemak</p>
-                    <p class="text-sm font-bold text-orange-500">${makanan.lemak}g</p>
-                </div>
+                ${badgeMakro('Karbo', makanan.karbohidrat)}
+                ${badgeMakro('Protein', makanan.protein)}
+                ${badgeMakro('Lemak', makanan.lemak)}
             </div>
         </div>`;
 }
@@ -321,10 +331,9 @@ function renderPerhitungan(pa, labelPA, tee, total) {
             <p class="text-xs font-bold text-gray-500 uppercase tracking-wider mb-3">D. Distribusi Kalori per Sesi Makan</p>
             <div class="grid grid-cols-4 gap-3">
                 ${[
-                    { sesi: 'Pagi',  emoji: '🌅', pct: 25,  color: 'amber'  },
-                    { sesi: 'Siang', emoji: '☀️', pct: 35,  color: 'blue'   },
-                    { sesi: 'Malam', emoji: '🌙', pct: 30,  color: 'indigo' },
-                    { sesi: 'Snack', emoji: '🍎', pct: 10,  color: 'emerald'},
+                    { sesi: 'Pagi',  emoji: '🌅', pct: 30, color: 'amber'  },
+                    { sesi: 'Siang', emoji: '☀️', pct: 40, color: 'blue'   },
+                    { sesi: 'Malam', emoji: '🌙', pct: 30, color: 'indigo' },
                 ].map(s => {
                     const kal = Math.round(total * s.pct / 100);
                     return `
@@ -347,33 +356,33 @@ function tampilkanRekomendasi(aktivitas) {
     // Update TEE summary
     document.getElementById('infTee').textContent   = tee || '–';
     document.getElementById('infTotal').textContent = total || '–';
-    document.getElementById('infPagi').textContent  = total ? Math.round(total * 0.25) : '–';
-    document.getElementById('infSiang').textContent = total ? Math.round(total * 0.35) : '–';
+    document.getElementById('infPagi').textContent  = total ? Math.round(total * 0.30) : '–';
+    document.getElementById('infSiang').textContent = total ? Math.round(total * 0.40) : '–';
     document.getElementById('infMalam').textContent = total ? Math.round(total * 0.30) : '–';
     document.getElementById('teeSummary').classList.remove('hidden');
 
     // Hitung top 1 per sesi
     const hasilSesi = {};
-    ['pagi', 'siang', 'malam', 'snack'].forEach(sesi => {
+    ['pagi', 'siang', 'malam'].forEach(sesi => {
         const sesiKalori = total ? Math.round(total * porsi[sesi]) : 500;
         const scored = semuaMakanan
             .filter(m => m.waktu_makan === sesi)
             .map(m => ({ makanan: m, skor: hitungSkorMakanan(m, sesiKalori) }))
+            .filter(item => item.skor > 0)
             .sort((a, b) => b.skor - a.skor)
-            .slice(0, 1);
+            .slice(0, 3);
         hasilSesi[sesi] = { scored, sesiKalori };
     });
 
     // Render pagi | siang | malam dalam satu baris
-    const html3Kolom = `
+    const htmlRekomendasi = `
         <div class="grid grid-cols-3 gap-4">
             ${['pagi', 'siang', 'malam'].map(sesi => {
                 const { scored, sesiKalori } = hasilSesi[sesi];
-                const c   = sesiColor[sesi];
-                const pct = Math.round(porsi[sesi] * 100);
-                const kartu = scored.length
-                    ? renderKartu(scored[0].makanan, 1, sesiKalori, scored[0].skor, sesi)
-                    : `<div class="bg-white rounded-2xl border border-gray-100 p-6 text-center text-sm text-gray-400">Belum ada data</div>`;
+                const c = sesiColor[sesi];
+                const kartuList = scored.length
+                    ? scored.map((item, i) => renderKartu(item.makanan, i + 1, sesiKalori, item.skor, sesi)).join('')
+                    : `<div class="bg-white rounded-2xl border border-gray-100 p-6 text-center text-sm text-gray-400">Tidak ada makanan yang memenuhi semua syarat nutrisi untuk kategori ini</div>`;
                 return `
                     <div>
                         <div class="flex items-center gap-2 mb-3">
@@ -381,28 +390,12 @@ function tampilkanRekomendasi(aktivitas) {
                             <h3 class="font-semibold text-gray-800 text-sm">${sesiLabel[sesi]}</h3>
                             <span class="text-xs px-2 py-0.5 rounded-full ${c.badge}">${sesiKalori} kal</span>
                         </div>
-                        ${kartu}
+                        <div class="flex flex-col gap-3">${kartuList}</div>
                     </div>`;
             }).join('')}
         </div>`;
 
-    // Render snack terpisah di bawah
-    const { scored: scoredSnack, sesiKalori: snackKalori } = hasilSesi['snack'];
-    const cSnack = sesiColor['snack'];
-    const snackKartu = scoredSnack.length
-        ? renderKartu(scoredSnack[0].makanan, 1, snackKalori, scoredSnack[0].skor, 'snack')
-        : `<div class="bg-white rounded-2xl border border-gray-100 p-6 text-center text-sm text-gray-400">Belum ada data</div>`;
-    const htmlSnack = `
-        <div>
-            <div class="flex items-center gap-2 mb-3">
-                <span class="w-2 h-2 rounded-full ${cSnack.dot}"></span>
-                <h3 class="font-semibold text-gray-800 text-sm">${sesiLabel['snack']}</h3>
-                <span class="text-xs px-2 py-0.5 rounded-full ${cSnack.badge}">${snackKalori} kal</span>
-            </div>
-            <div class="max-w-sm">${snackKartu}</div>
-        </div>`;
-
-    document.getElementById('rekomendasiContainer').innerHTML = html3Kolom + '<div class="mt-6">' + htmlSnack + '</div>';
+    document.getElementById('rekomendasiContainer').innerHTML = htmlRekomendasi;
     const labelPA = { sangat_ringan: 'Sangat Ringan', ringan: 'Ringan', aktif: 'Aktif', sangat_aktif: 'Sangat Aktif' }[aktivitas];
     document.getElementById('perhitunganContainer').innerHTML = renderPerhitungan(pa, labelPA, tee, total);
     document.getElementById('perhitunganContainer').classList.remove('hidden');

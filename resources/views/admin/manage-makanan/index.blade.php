@@ -38,7 +38,11 @@
         'pagi'  => ['label' => 'Sarapan Pagi', 'badge' => 'bg-amber-100 text-amber-700'],
         'siang' => ['label' => 'Makan Siang',  'badge' => 'bg-blue-100 text-blue-700'],
         'malam' => ['label' => 'Makan Malam',  'badge' => 'bg-indigo-100 text-indigo-700'],
-        'snack' => ['label' => 'Camilan',       'badge' => 'bg-emerald-100 text-emerald-700'],
+    ];
+    $levelBadge = [
+        'Rendah' => 'bg-emerald-100 text-emerald-700',
+        'Sedang' => 'bg-amber-100 text-amber-700',
+        'Tinggi' => 'bg-red-100 text-red-700',
     ];
 @endphp
 
@@ -88,20 +92,23 @@
 
                     {{-- Protein --}}
                     <td class="px-4 py-4 text-center">
-                        <span class="text-gray-700">{{ $item->protein }}</span>
-                        <span class="text-xs text-gray-400">g</span>
+                        <span class="text-xs px-2.5 py-1 rounded-full font-medium {{ $levelBadge[$item->protein] ?? 'bg-gray-100 text-gray-500' }}">
+                            {{ $item->protein }}
+                        </span>
                     </td>
 
                     {{-- Karbo --}}
                     <td class="px-4 py-4 text-center">
-                        <span class="text-gray-700">{{ $item->karbohidrat }}</span>
-                        <span class="text-xs text-gray-400">g</span>
+                        <span class="text-xs px-2.5 py-1 rounded-full font-medium {{ $levelBadge[$item->karbohidrat] ?? 'bg-gray-100 text-gray-500' }}">
+                            {{ $item->karbohidrat }}
+                        </span>
                     </td>
 
                     {{-- Lemak --}}
                     <td class="px-4 py-4 text-center">
-                        <span class="text-gray-700">{{ $item->lemak }}</span>
-                        <span class="text-xs text-gray-400">g</span>
+                        <span class="text-xs px-2.5 py-1 rounded-full font-medium {{ $levelBadge[$item->lemak] ?? 'bg-gray-100 text-gray-500' }}">
+                            {{ $item->lemak }}
+                        </span>
                     </td>
 
                     {{-- Favorit --}}

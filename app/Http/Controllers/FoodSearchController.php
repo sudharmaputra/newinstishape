@@ -36,19 +36,34 @@ class FoodSearchController extends Controller
         ]);
     }
 
+    public function detail(Request $request): JsonResponse
+    {
+        abort_unless(auth()->user()->isAdmin(), 403);
+
+        $foodId = $request->validate(['food_id' => 'required|string'])['food_id'];
+
+        return response()->json($this->fatSecret->getFood($foodId));
+    }
+
     public function store(Request $request): JsonResponse
     {
         abort_unless(auth()->user()->isAdmin(), 403);
 
         $data = $request->validate([
             'nama_makanan' => 'required|string|max:255',
-            'deskripsi'    => 'nullable|string',
             'kalori'       => 'required|numeric|min:0',
-            'lemak'        => 'required|numeric|min:0',
-            'protein'      => 'required|numeric|min:0',
-            'karbohidrat'  => 'required|numeric|min:0',
-            'waktu_makan'  => 'required|in:pagi,siang,malam,snack',
+            'lemak'        => 'required|in:Rendah,Sedang,Tinggi',
+            'protein'      => 'required|in:Rendah,Sedang,Tinggi',
+            'karbohidrat'  => 'required|in:Rendah,Sedang,Tinggi',
+            'lemak_val'    => 'required|numeric|min:0',
+            'protein_val'  => 'required|numeric|min:0',
+            'karbo_val'    => 'required|numeric|min:0',
+            'waktu_makan'  => 'required|in:pagi,siang,malam',
         ]);
+
+        $data['deskripsi'] = "Per 100g: Karbo {$data['karbo_val']}g, Protein {$data['protein_val']}g, Lemak {$data['lemak_val']}g";
+
+        unset($data['lemak_val'], $data['protein_val'], $data['karbo_val']);
 
         $makanan = Makanan::create([
             ...$data,

@@ -19,7 +19,7 @@ class MakananController extends Controller
             ->map(fn($m) => tap($m, fn($m) => $m->disukai_user = $m->disukai->isNotEmpty()))
             ->groupBy('waktu_makan');
 
-        $urutan = ['pagi', 'siang', 'malam', 'snack'];
+        $urutan = ['pagi', 'siang', 'malam'];
 
         return view('makanan.index', compact('makanan', 'urutan'));
     }

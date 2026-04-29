@@ -13,13 +13,25 @@ use Illuminate\Notifications\Notifiable;
 
 #[Fillable([
     'name', 'email', 'password', 'role', 'gambar',
-    'no_telp', 'jenis_kel', 'tgl_lahir', 'alamat', 'jabatan',
+    'no_telp', 'jenis_kel', 'tgl_lahir', 'alamat', 'jabatan', 'id_pengguna',
 ])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
+
+    protected static function booted(): void
+    {
+        static::creating(function (User $user) {
+            if (empty($user->id_pengguna)) {
+                do {
+                    $id = str_pad(random_int(0, 9999), 4, '0', STR_PAD_LEFT);
+                } while (static::where('id_pengguna', $id)->exists());
+                $user->id_pengguna = $id;
+            }
+        });
+    }
 
     protected function casts(): array
     {

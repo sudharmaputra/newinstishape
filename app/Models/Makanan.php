@@ -17,11 +17,7 @@ class Makanan extends Model
 
     protected function casts(): array
     {
-        return [
-            'lemak' => 'decimal:2',
-            'protein' => 'decimal:2',
-            'karbohidrat' => 'decimal:2',
-        ];
+        return [];
     }
 
     public function admin(): BelongsTo

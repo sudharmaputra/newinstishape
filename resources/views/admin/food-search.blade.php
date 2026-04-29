@@ -49,27 +49,27 @@
 
                 {{-- Info --}}
                 <div class="p-4 flex flex-col gap-2 flex-1">
-                    <p class="font-semibold text-gray-800 text-sm leading-tight">{{ $food['nama_makanan'] }}</p>
-                    <p class="text-xs text-gray-400 leading-relaxed flex-1 line-clamp-2">{{ $food['deskripsi'] }}</p>
+                    <p class="font-semibold text-gray-800 text-sm leading-tight line-clamp-2">{{ $food['nama_makanan'] }}</p>
 
-                    {{-- Kalori --}}
+                    {{-- Kalori + badge per 100g --}}
                     <div class="flex items-center justify-between pt-2 border-t border-gray-50">
                         <span class="text-sm font-bold text-orange-500">{{ $food['kalori'] }} kal</span>
+                        <span class="text-xs text-gray-500 bg-gray-100 px-2 py-0.5 rounded-full">per 100g</span>
                     </div>
 
-                    {{-- Makro --}}
-                    <div class="grid grid-cols-3 gap-1.5 text-center">
-                        <div class="bg-blue-50 rounded-lg py-1.5">
-                            <p class="text-xs font-bold text-blue-600">{{ $food['karbohidrat'] }}g</p>
-                            <p class="text-xs text-gray-400">Karbo</p>
+                    {{-- Klasifikasi Makro --}}
+                    <div class="grid grid-cols-3 gap-1 text-center">
+                        <div class="{{ $food['kelas_karbo']['class'] }} rounded-lg py-1.5">
+                            <p class="text-xs font-bold">{{ $food['kelas_karbo']['label'] }}</p>
+                            <p class="text-xs opacity-70">Karbo</p>
                         </div>
-                        <div class="bg-emerald-50 rounded-lg py-1.5">
-                            <p class="text-xs font-bold text-emerald-600">{{ $food['protein'] }}g</p>
-                            <p class="text-xs text-gray-400">Protein</p>
+                        <div class="{{ $food['kelas_protein']['class'] }} rounded-lg py-1.5">
+                            <p class="text-xs font-bold">{{ $food['kelas_protein']['label'] }}</p>
+                            <p class="text-xs opacity-70">Protein</p>
                         </div>
-                        <div class="bg-orange-50 rounded-lg py-1.5">
-                            <p class="text-xs font-bold text-orange-500">{{ $food['lemak'] }}g</p>
-                            <p class="text-xs text-gray-400">Lemak</p>
+                        <div class="{{ $food['kelas_lemak']['class'] }} rounded-lg py-1.5">
+                            <p class="text-xs font-bold">{{ $food['kelas_lemak']['label'] }}</p>
+                            <p class="text-xs opacity-70">Lemak</p>
                         </div>
                     </div>
 
@@ -146,18 +146,32 @@
 
         {{-- Info makanan --}}
         <div class="bg-gray-50 rounded-xl p-4 mb-5">
-            <p id="modal-nama" class="font-semibold text-gray-800 text-sm mb-1"></p>
-            <p id="modal-desc" class="text-xs text-gray-400 leading-relaxed"></p>
-            <div class="flex gap-3 mt-3">
-                <span class="text-xs font-bold text-orange-500" id="modal-kalori"></span>
-                <span class="text-xs text-gray-400" id="modal-makro"></span>
+            <p id="modal-nama" class="font-semibold text-gray-800 text-sm mb-2"></p>
+
+            {{-- Loading state --}}
+            <div id="modal-loading" class="flex items-center gap-2 text-xs text-gray-400">
+                <svg class="w-3.5 h-3.5 animate-spin" fill="none" viewBox="0 0 24 24">
+                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
+                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z"/>
+                </svg>
+                Memuat data nutrisi per 100g...
+            </div>
+
+            {{-- Detail setelah load --}}
+            <div id="modal-detail" class="hidden">
+                <div class="flex items-center gap-2 mb-3">
+                    <span class="text-sm font-bold text-orange-500" id="modal-kalori"></span>
+                    <span class="text-xs text-gray-500 bg-white px-2 py-0.5 rounded-full border border-gray-200">per 100g</span>
+                </div>
+                {{-- Grid klasifikasi + nilai numerik --}}
+                <div class="grid grid-cols-3 gap-1.5 text-center" id="modal-kelas"></div>
             </div>
         </div>
 
         {{-- Pilih waktu makan --}}
         <p class="text-sm font-medium text-gray-700 mb-3">Jadikan menu untuk sesi:</p>
         <div class="grid grid-cols-2 gap-2 mb-5">
-            @foreach(['pagi' => ['🌅','Sarapan Pagi','bg-amber-50 border-amber-200 text-amber-700'], 'siang' => ['☀️','Makan Siang','bg-blue-50 border-blue-200 text-blue-700'], 'malam' => ['🌙','Makan Malam','bg-indigo-50 border-indigo-200 text-indigo-700'], 'snack' => ['🍎','Camilan','bg-emerald-50 border-emerald-200 text-emerald-700']] as $val => $opt)
+            @foreach(['pagi' => ['🌅','Sarapan Pagi'], 'siang' => ['☀️','Makan Siang'], 'malam' => ['🌙','Makan Malam']] as $val => $opt)
                 <button type="button"
                     onclick="pilihSesi('{{ $val }}', this)"
                     data-sesi="{{ $val }}"
@@ -184,27 +198,40 @@
 <script>
 const csrfToken = '{{ csrf_token() }}';
 const storeUrl  = '{{ route('admin.food-search.store') }}';
+const detailUrl = '{{ route('admin.food-search.detail') }}';
 
 let selectedFood = null;
 let selectedSesi = null;
+
+function kelasHtml(kelas, label, nilai) {
+    return `<div class="${kelas.class} rounded-lg py-2">
+        <p class="text-xs font-bold">${kelas.label}</p>
+        <p class="text-xs font-medium opacity-80">${nilai}g</p>
+        <p class="text-xs opacity-60">${label}</p>
+    </div>`;
+}
 
 function bukaModal(food) {
     selectedFood = food;
     selectedSesi = null;
 
-    document.getElementById('modal-nama').textContent   = food.nama_makanan;
-    document.getElementById('modal-desc').textContent   = food.deskripsi;
+    // Tampilkan data langsung dari kartu (konsisten dengan yang dilihat user)
+    document.getElementById('modal-nama').textContent = food.nama_makanan;
     document.getElementById('modal-kalori').textContent = food.kalori + ' kal';
-    document.getElementById('modal-makro').textContent  =
-        `Karbo ${food.karbohidrat}g · Protein ${food.protein}g · Lemak ${food.lemak}g`;
+    document.getElementById('modal-kelas').innerHTML =
+        kelasHtml(food.kelas_karbo,   'Karbo',   food.karbohidrat) +
+        kelasHtml(food.kelas_protein, 'Protein', food.protein)     +
+        kelasHtml(food.kelas_lemak,   'Lemak',   food.lemak);
 
-    // Reset pilihan sesi
+    document.getElementById('modal-loading').classList.add('hidden');
+    document.getElementById('modal-detail').classList.remove('hidden');
+    document.getElementById('btn-simpan').disabled = true;
+    document.getElementById('modal-feedback').classList.add('hidden');
+
     document.querySelectorAll('.sesi-btn').forEach(b => {
         b.classList.remove('border-emerald-400', 'bg-emerald-50', 'text-emerald-700');
         b.classList.add('border-gray-100', 'text-gray-600');
     });
-    document.getElementById('btn-simpan').disabled = true;
-    document.getElementById('modal-feedback').classList.add('hidden');
 
     document.getElementById('modal').classList.remove('hidden');
 }
@@ -242,11 +269,13 @@ async function simpanMakanan() {
             },
             body: JSON.stringify({
                 nama_makanan: selectedFood.nama_makanan,
-                deskripsi:    selectedFood.deskripsi,
                 kalori:       selectedFood.kalori,
-                lemak:        selectedFood.lemak,
-                protein:      selectedFood.protein,
-                karbohidrat:  selectedFood.karbohidrat,
+                lemak:        selectedFood.kelas_lemak.label,
+                protein:      selectedFood.kelas_protein.label,
+                karbohidrat:  selectedFood.kelas_karbo.label,
+                lemak_val:    selectedFood.lemak,
+                protein_val:  selectedFood.protein,
+                karbo_val:    selectedFood.karbohidrat,
                 waktu_makan:  selectedSesi,
             }),
         });

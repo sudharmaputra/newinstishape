@@ -15,7 +15,7 @@ class UkurController extends Controller
     public function store(Request $request): JsonResponse
     {
         $validator = Validator::make($request->all(), [
-            'id'        => ['required', 'integer', 'exists:users,id'],
+            'id'        => ['required', 'string', 'exists:users,id_pengguna'],
             'berat'     => ['required', 'numeric', 'min:1', 'max:300'],
             'tinggi'    => ['required', 'numeric', 'min:50', 'max:250'],
             'sistolik'  => ['required', 'integer', 'min:50', 'max:250'],
@@ -30,7 +30,7 @@ class UkurController extends Controller
             ], 422);
         }
 
-        $pengguna = User::findOrFail($request->id);
+        $pengguna = User::where('id_pengguna', $request->id)->firstOrFail();
 
         $tinggiMeter = $request->tinggi / 100;
         $bmi = round($request->berat / ($tinggiMeter ** 2), 2);
@@ -53,7 +53,7 @@ class UkurController extends Controller
             'message' => 'Data pengukuran berhasil disimpan',
             'data'    => [
                 'id_ukur'    => $ukur->id,
-                'pengguna'   => $pengguna->nama,
+                'pengguna'   => $pengguna->name,
                 'tgl_ukur'   => $ukur->tgl_ukur,
                 'berat'      => $ukur->berat,
                 'tinggi'     => $ukur->tinggi,

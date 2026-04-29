@@ -130,6 +130,12 @@
 
         {{-- User info + logout --}}
         <div class="p-4 border-t border-gray-100">
+            {{-- ID Pengguna card --}}
+            <div class="px-3 py-3 rounded-xl bg-emerald-50 border border-emerald-100 mb-2 text-center">
+                <p class="text-xs text-emerald-500 font-medium mb-1">ID Pengguna</p>
+                <p class="text-2xl font-bold text-emerald-700 font-mono tracking-widest">{{ auth()->user()->id_pengguna }}</p>
+            </div>
+            {{-- User name card --}}
             <div class="flex items-center gap-3 px-3 py-2 rounded-xl bg-gray-50 mb-2">
                 <div class="w-8 h-8 rounded-full bg-emerald-100 flex items-center justify-center text-emerald-700 font-bold text-sm">
                     {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
@@ -161,10 +167,6 @@
             <div>
                 <h1 class="text-lg font-bold text-gray-800">@yield('title', 'Dashboard')</h1>
                 <p class="text-xs text-gray-400">{{ now()->translatedFormat('l, d F Y') }}</p>
-            </div>
-            <div class="flex items-center gap-2 text-sm text-gray-500">
-                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                IoT Online
             </div>
         </header>
 

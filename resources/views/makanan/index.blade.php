@@ -5,10 +5,9 @@
 
 @php
     $sesiInfo = [
-        'pagi'  => ['label' => 'Sarapan Pagi',  'emoji' => '🌅', 'pct' => 25, 'bg' => 'bg-amber-50',   'border' => 'border-amber-200',  'badge' => 'bg-amber-100 text-amber-700',    'dot' => 'bg-amber-400'],
-        'siang' => ['label' => 'Makan Siang',    'emoji' => '☀️', 'pct' => 35, 'bg' => 'bg-blue-50',    'border' => 'border-blue-200',   'badge' => 'bg-blue-100 text-blue-700',      'dot' => 'bg-blue-400'],
-        'malam' => ['label' => 'Makan Malam',    'emoji' => '🌙', 'pct' => 30, 'bg' => 'bg-indigo-50',  'border' => 'border-indigo-200', 'badge' => 'bg-indigo-100 text-indigo-700',  'dot' => 'bg-indigo-400'],
-        'snack' => ['label' => 'Camilan',         'emoji' => '🍎', 'pct' => 10, 'bg' => 'bg-emerald-50', 'border' => 'border-emerald-200','badge' => 'bg-emerald-100 text-emerald-700','dot' => 'bg-emerald-400'],
+        'pagi'  => ['label' => 'Sarapan Pagi', 'emoji' => '🌅', 'pct' => 30, 'bg' => 'bg-amber-50',  'border' => 'border-amber-200',  'badge' => 'bg-amber-100 text-amber-700',   'dot' => 'bg-amber-400'],
+        'siang' => ['label' => 'Makan Siang',  'emoji' => '☀️', 'pct' => 40, 'bg' => 'bg-blue-50',   'border' => 'border-blue-200',   'badge' => 'bg-blue-100 text-blue-700',     'dot' => 'bg-blue-400'],
+        'malam' => ['label' => 'Makan Malam',  'emoji' => '🌙', 'pct' => 30, 'bg' => 'bg-indigo-50', 'border' => 'border-indigo-200', 'badge' => 'bg-indigo-100 text-indigo-700', 'dot' => 'bg-indigo-400'],
     ];
 @endphp
 

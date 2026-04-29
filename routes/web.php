@@ -37,6 +37,7 @@ Route::middleware('auth')->group(function () {
     Route::resource('/admin/user', UserController::class)->names('admin.user');
     Route::resource('/admin/blog', BlogController::class)->names('admin.blog');
     Route::get('/admin/cari-makanan', [FoodSearchController::class, 'index'])->name('admin.food-search');
+    Route::get('/admin/cari-makanan/detail', [FoodSearchController::class, 'detail'])->name('admin.food-search.detail');
     Route::post('/admin/cari-makanan', [FoodSearchController::class, 'store'])->name('admin.food-search.store');
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 });
