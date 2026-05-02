@@ -39,7 +39,8 @@
 @endphp
 
 {{-- Stat Bar Horizontal --}}
-<div class="bg-white rounded-2xl border border-gray-100 shadow-sm mb-6 flex divide-x divide-gray-100">
+<div class="bg-white rounded-2xl border border-gray-100 shadow-sm mb-6 overflow-x-auto">
+<div class="flex divide-x divide-gray-100 min-w-max lg:min-w-0">
 
     {{-- BMI --}}
     <div class="flex-1 flex items-center gap-4 px-6 py-5">
@@ -117,12 +118,13 @@
     </div>
 
 </div>
+</div>
 
 {{-- Charts Row --}}
-<div class="grid grid-cols-3 gap-4 mb-6">
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-6">
 
     {{-- Grafik Berat Badan --}}
-    <div class="col-span-2 bg-white rounded-2xl border border-gray-100 shadow-sm p-6">
+    <div class="col-span-1 lg:col-span-2 bg-white rounded-2xl border border-gray-100 shadow-sm p-6">
         <div class="flex items-center justify-between mb-5">
             <div>
                 <h3 class="font-semibold text-gray-800">Progress Berat Badan</h3>
@@ -153,10 +155,10 @@
 
 {{-- TEE Card --}}
 <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-6">
-    <div class="flex items-start justify-between gap-6">
+    <div class="flex flex-col lg:flex-row items-start gap-6">
 
         {{-- Kiri: info TEE --}}
-        <div class="flex-1">
+        <div class="flex-1 w-full">
             <h3 class="font-semibold text-gray-800 mb-1">Total Energy Expenditure (TEE)</h3>
             <p class="text-xs text-gray-400 mb-5">Estimasi kebutuhan energi harian berdasarkan profil & aktivitas fisik</p>
 
@@ -199,7 +201,7 @@
         </div>
 
         {{-- Kanan: dropdown aktivitas --}}
-        <div class="w-64 shrink-0">
+        <div class="w-full lg:w-64 shrink-0">
             <label class="block text-sm font-medium text-gray-700 mb-2">Pilih Aktivitas Fisik</label>
             <select id="selectAktivitas"
                 class="w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-white mb-4">
@@ -429,22 +431,26 @@ new Chart(document.getElementById('chartBerat'), {
     }
 });
 
-// Chart Tensi (Bar)
+// Chart Tensi (Bar) — 10 data terakhir
+const tensiLabels  = labels.slice(-10);
+const tensiSistols = sistols.slice(-10);
+const tensiDiastols= diastols.slice(-10);
+
 new Chart(document.getElementById('chartTensi'), {
     type: 'bar',
     data: {
-        labels,
+        labels: tensiLabels,
         datasets: [
             {
                 label: 'Sistolik',
-                data: sistols,
+                data: tensiSistols,
                 backgroundColor: 'rgba(239,68,68,0.7)',
                 borderRadius: 6,
                 borderSkipped: false,
             },
             {
                 label: 'Diastolik',
-                data: diastols,
+                data: tensiDiastols,
                 backgroundColor: 'rgba(251,146,60,0.7)',
                 borderRadius: 6,
                 borderSkipped: false,

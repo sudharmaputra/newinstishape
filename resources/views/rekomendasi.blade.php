@@ -25,8 +25,8 @@
         </a>
     </div>
 
-    <div class="flex items-end gap-6">
-        <div class="w-72">
+    <div class="flex flex-col sm:flex-row items-start sm:items-end gap-4">
+        <div class="w-full sm:w-72">
             <select id="selectAktivitas"
                 class="w-full px-4 py-3 rounded-xl border-2 border-gray-200 text-sm font-medium focus:outline-none focus:border-emerald-500 bg-white transition-colors cursor-pointer">
                 <option value="">— Pilih aktivitas fisik —</option>
@@ -38,7 +38,7 @@
         </div>
 
         {{-- TEE Summary — hanya muncul setelah pilih --}}
-        <div id="teeSummary" class="hidden flex-1 grid grid-cols-4 gap-3">
+        <div id="teeSummary" class="hidden flex-1 grid grid-cols-2 sm:grid-cols-4 gap-3">
             <div class="text-center bg-purple-50 rounded-xl py-3 px-2">
                 <p class="text-xs text-gray-400 mb-0.5">TEE Dasar</p>
                 <p class="font-bold text-purple-600" id="infTee">–</p>
@@ -196,6 +196,12 @@ function badgeMakro(label, nilai) {
     </div>`;
 }
 
+function heartStyle(disukai) {
+    return disukai
+        ? 'color:#ef4444; fill:#ef4444;'
+        : 'color:#d1d5db; fill:none;';
+}
+
 function renderKartu(makanan, rank, sesiKalori, skor, sesi) {
     const c         = sesiColor[sesi];
     const pctKalori = Math.round((makanan.kalori / sesiKalori) * 100);
@@ -207,7 +213,17 @@ function renderKartu(makanan, rank, sesiKalori, skor, sesi) {
                     <span class="w-6 h-6 rounded-full bg-gray-100 text-gray-500 text-xs font-bold flex items-center justify-center shrink-0">${rank}</span>
                     <p class="font-semibold text-gray-800 text-sm leading-tight">${makanan.nama_makanan}</p>
                 </div>
-                <span class="shrink-0 text-xs font-bold px-2 py-1 rounded-lg ${c.badge}">${Math.round(skor)}%</span>
+                <div class="flex items-center gap-2 shrink-0">
+                    <button onclick="toggleSuka(${makanan.id}, this)"
+                        class="p-1.5 rounded-lg hover:bg-red-50 transition-colors"
+                        title="${makanan.disukai ? 'Hapus dari favorit' : 'Tambah ke favorit'}">
+                        <svg class="w-4 h-4" style="${heartStyle(makanan.disukai)}" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
+                        </svg>
+                    </button>
+                    <span class="text-xs font-bold px-2 py-1 rounded-lg ${c.badge}">${Math.round(skor)}%</span>
+                </div>
             </div>
             <p class="text-xs text-gray-400 leading-relaxed">${makanan.deskripsi ?? ''}</p>
             <div class="flex items-center justify-between bg-gray-50 rounded-xl px-3 py-2">
@@ -261,7 +277,7 @@ function renderPerhitungan(pa, labelPA, tee, total) {
     return `
     <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-6">
         <h3 class="font-semibold text-gray-800 mb-4">Rincian Perhitungan</h3>
-        <div class="grid grid-cols-3 gap-4">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
 
             {{-- A. BMI --}}
             <div class="bg-gray-50 rounded-xl p-4">
@@ -365,18 +381,23 @@ function tampilkanRekomendasi(aktivitas) {
     const hasilSesi = {};
     ['pagi', 'siang', 'malam'].forEach(sesi => {
         const sesiKalori = total ? Math.round(total * porsi[sesi]) : 500;
-        const scored = semuaMakanan
+        const lolos = semuaMakanan
             .filter(m => m.waktu_makan === sesi)
             .map(m => ({ makanan: m, skor: hitungSkorMakanan(m, sesiKalori) }))
-            .filter(item => item.skor > 0)
-            .sort((a, b) => b.skor - a.skor)
-            .slice(0, 3);
+            .filter(item => item.skor > 0);
+
+        // Acak (Fisher-Yates) lalu ambil 3
+        for (let i = lolos.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [lolos[i], lolos[j]] = [lolos[j], lolos[i]];
+        }
+        const scored = lolos.slice(0, 3);
         hasilSesi[sesi] = { scored, sesiKalori };
     });
 
     // Render pagi | siang | malam dalam satu baris
     const htmlRekomendasi = `
-        <div class="grid grid-cols-3 gap-4">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
             ${['pagi', 'siang', 'malam'].map(sesi => {
                 const { scored, sesiKalori } = hasilSesi[sesi];
                 const c = sesiColor[sesi];
@@ -406,5 +427,28 @@ function tampilkanRekomendasi(aktivitas) {
 document.getElementById('selectAktivitas').addEventListener('change', e => {
     if (e.target.value) tampilkanRekomendasi(e.target.value);
 });
+
+const csrfToken = '{{ csrf_token() }}';
+const sukaUrl   = id => '{{ route('makanan.suka', ['makanan' => '__ID__']) }}'.replace('__ID__', id);
+
+async function toggleSuka(id, btn) {
+    try {
+        const res  = await fetch(sukaUrl(id), {
+            method:  'POST',
+            headers: { 'X-CSRF-TOKEN': csrfToken, 'Accept': 'application/json' },
+        });
+        const data = await res.json();
+
+        const svg = btn.querySelector('svg');
+        svg.setAttribute('style', heartStyle(data.disukai));
+        btn.title = data.disukai ? 'Hapus dari favorit' : 'Tambah ke favorit';
+
+        // Sinkron state di semuaMakanan agar re-render tetap konsisten
+        const m = semuaMakanan.find(m => m.id === id);
+        if (m) m.disukai = data.disukai;
+    } catch (e) {
+        console.error('Gagal toggle favorit', e);
+    }
+}
 </script>
 @endpush

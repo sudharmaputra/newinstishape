@@ -18,6 +18,13 @@ class BlogController extends Controller
         return view('admin.blog.index', compact('blogs'));
     }
 
+    public function publicIndex(): View
+    {
+        $blogs = Blog::with('author')->latest()->paginate(9);
+
+        return view('blog.index', compact('blogs'));
+    }
+
     public function create(): View
     {
         abort_unless(auth()->user()->isAdmin(), 403);

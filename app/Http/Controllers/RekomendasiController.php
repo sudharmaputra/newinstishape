@@ -17,6 +17,8 @@ class RekomendasiController extends Controller
         $user        = Auth::user();
         $ukurTerkini = Ukur::where('user_id', $user->id)->with('kategori')->latest('tgl_ukur')->first();
 
+        $sukaIds = $user->makananSuka()->pluck('makanan_id')->flip();
+
         $semuaMakanan = Makanan::all()->map(fn($m) => [
             'id'          => $m->id,
             'nama_makanan'=> $m->nama_makanan,
@@ -26,6 +28,7 @@ class RekomendasiController extends Controller
             'karbohidrat' => $m->karbohidrat,
             'lemak'       => $m->lemak,
             'waktu_makan' => $m->waktu_makan,
+            'disukai'     => $sukaIds->has($m->id),
         ]);
 
         return view('rekomendasi', [

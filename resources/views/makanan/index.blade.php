@@ -12,29 +12,41 @@
 @endphp
 
 {{-- Header --}}
-<div class="flex items-center justify-between mb-6">
+<div class="flex flex-wrap items-center justify-between gap-3 mb-6">
     <div>
         <h2 class="text-xl font-bold text-gray-800">Menu Makanan</h2>
         <p class="text-sm text-gray-400 mt-0.5">Semua menu dikelompokkan per sesi makan</p>
     </div>
-    <div class="flex items-center gap-2">
+    <div class="flex flex-wrap items-center gap-2">
         @if(auth()->user()->isAdmin())
             <a href="{{ route('admin.food-search') }}"
-               class="flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-600 text-white text-sm font-medium hover:bg-emerald-700 transition-colors">
+               class="flex items-center gap-2 px-3 py-2 rounded-xl bg-emerald-600 text-white text-sm font-medium hover:bg-emerald-700 transition-colors">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
                 </svg>
-                Tambah dari FatSecret
+                <span class="hidden sm:inline">Tambah dari FatSecret</span>
+                <span class="sm:hidden">Tambah</span>
             </a>
         @endif
         <a href="{{ route('rekomendasi') }}"
-           class="flex items-center gap-2 px-4 py-2 rounded-xl border border-gray-200 text-sm text-gray-600 hover:bg-gray-50 transition-colors">
+           class="flex items-center gap-2 px-3 py-2 rounded-xl border border-gray-200 text-sm text-gray-600 hover:bg-gray-50 transition-colors">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
             </svg>
-            Kembali ke Rekomendasi
+            <span class="hidden sm:inline">Kembali ke Rekomendasi</span>
+            <span class="sm:hidden">Rekomendasi</span>
         </a>
     </div>
+</div>
+
+{{-- Search bar --}}
+<div class="relative mb-4">
+    <svg class="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0"/>
+    </svg>
+    <input type="text" id="searchInput" placeholder="Cari nama makanan..."
+        oninput="applyFilters()"
+        class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-gray-200 text-sm focus:outline-none focus:border-emerald-400 focus:ring-2 focus:ring-emerald-100">
 </div>
 
 {{-- Filter tab favorite --}}
@@ -65,11 +77,12 @@
                 Belum ada menu untuk sesi ini
             </div>
         @else
-            <div class="grid grid-cols-4 gap-4">
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 lg:gap-4">
                 @foreach($items as $item)
                     <div class="makanan-card bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden flex flex-col
                                 {{ $item->disukai_user ? 'is-favorit' : '' }}"
-                         data-id="{{ $item->id }}">
+                         data-id="{{ $item->id }}"
+                         data-nama="{{ strtolower($item->nama_makanan) }}">
 
                         {{-- Gambar / placeholder --}}
                         <div class="h-32 {{ $info['bg'] }} flex items-center justify-center">
@@ -129,6 +142,15 @@
                     </div>
                 @endforeach
             </div>
+            <div class="show-more-wrap mt-4 text-center hidden">
+                <button onclick="tampilkanSemua(this)"
+                    class="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-gray-100 hover:bg-gray-200 text-sm font-medium text-gray-700 transition-colors">
+                    <span class="btn-label"></span>
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                    </svg>
+                </button>
+            </div>
         @endif
     </div>
 @endforeach
@@ -137,12 +159,71 @@
 
 @push('scripts')
 <script>
-const csrfToken = '{{ csrf_token() }}';
+const csrfToken  = '{{ csrf_token() }}';
+const LIMIT      = 4;
+let   activeFilter = 'semua';
+
+// ── Init: sembunyikan kartu > LIMIT per sesi ──────────────────────────
+document.addEventListener('DOMContentLoaded', () => applyFilters());
+
+function applyFilters() {
+    const q = document.getElementById('searchInput').value.trim().toLowerCase();
+
+    document.querySelectorAll('.sesi-group').forEach(group => {
+        const cards    = [...group.querySelectorAll('.makanan-card')];
+        const wrap     = group.querySelector('.show-more-wrap');
+        const btn      = wrap?.querySelector('button');
+        let   visible  = 0;
+        let   hidden   = 0;
+
+        cards.forEach((card, i) => {
+            const matchFilter = activeFilter === 'semua' || card.classList.contains('is-favorit');
+            const matchSearch = !q || card.dataset.nama.includes(q);
+            // Saat search aktif, abaikan limit
+            const withinLimit = q ? true : i < LIMIT;
+            const show = matchFilter && matchSearch && withinLimit;
+
+            card.style.display = show ? '' : 'none';
+            if (show) visible++;
+            // Hitung yang tersembunyi hanya karena limit (bukan filter/search)
+            if (matchFilter && matchSearch && !withinLimit) hidden++;
+        });
+
+        // Tombol "lihat lebih"
+        if (wrap) {
+            if (hidden > 0 && !q) {
+                wrap.querySelector('.btn-label').textContent = `Lihat ${hidden} menu lainnya`;
+                wrap.classList.remove('hidden');
+            } else {
+                wrap.classList.add('hidden');
+            }
+        }
+
+        // Sembunyikan seluruh sesi jika tidak ada kartu yang tampil
+        group.style.display = visible > 0 ? '' : 'none';
+    });
+}
+
+function tampilkanSemua(btn) {
+    const group = btn.closest('.sesi-group');
+    group.querySelectorAll('.makanan-card').forEach(card => {
+        const matchFilter = activeFilter === 'semua' || card.classList.contains('is-favorit');
+        if (matchFilter) card.style.display = '';
+    });
+    btn.closest('.show-more-wrap').classList.add('hidden');
+}
+
+function filterMakanan(mode) {
+    activeFilter = mode;
+    document.getElementById('tabSemua').className   = 'tab-btn px-4 py-2 rounded-xl text-sm font-medium transition-colors ' +
+        (mode === 'semua'   ? 'bg-emerald-600 text-white' : 'bg-white border border-gray-200 text-gray-600 hover:bg-gray-50');
+    document.getElementById('tabFavorit').className = 'tab-btn px-4 py-2 rounded-xl text-sm font-medium transition-colors ' +
+        (mode === 'favorit' ? 'bg-emerald-600 text-white' : 'bg-white border border-gray-200 text-gray-600 hover:bg-gray-50');
+    applyFilters();
+}
 
 async function toggleSuka(id, btn) {
-    const url      = btn.dataset.url;
-    const isFavorit = btn.dataset.favorit === '1';
-
+    const url = btn.dataset.url;
     try {
         const res  = await fetch(url, {
             method:  'POST',
@@ -150,7 +231,6 @@ async function toggleSuka(id, btn) {
         });
         const data = await res.json();
 
-        // Update ikon hati
         const svg = btn.querySelector('svg');
         if (data.disukai) {
             svg.classList.add('text-red-500', 'fill-red-500');
@@ -164,37 +244,12 @@ async function toggleSuka(id, btn) {
             btn.closest('.makanan-card').classList.remove('is-favorit');
         }
 
-        // Update jumlah suka
-        document.querySelectorAll('.jumlah-suka-' + id).forEach(el => {
-            el.textContent = data.jumlah_suka;
-        });
+        document.querySelectorAll('.jumlah-suka-' + id).forEach(el => el.textContent = data.jumlah_suka);
 
-        // Refresh filter jika sedang di tab favorit
-        const activeTab = document.querySelector('.tab-btn.bg-emerald-600');
-        if (activeTab?.id === 'tabFavorit') filterMakanan('favorit');
-
+        if (activeFilter === 'favorit') applyFilters();
     } catch (e) {
         console.error(e);
     }
-}
-
-function filterMakanan(mode) {
-    // Update tab style
-    document.getElementById('tabSemua').className   = 'tab-btn px-4 py-2 rounded-xl text-sm font-medium transition-colors ' +
-        (mode === 'semua' ? 'bg-emerald-600 text-white' : 'bg-white border border-gray-200 text-gray-600 hover:bg-gray-50');
-    document.getElementById('tabFavorit').className = 'tab-btn px-4 py-2 rounded-xl text-sm font-medium transition-colors ' +
-        (mode === 'favorit' ? 'bg-emerald-600 text-white' : 'bg-white border border-gray-200 text-gray-600 hover:bg-gray-50');
-
-    document.querySelectorAll('.makanan-card').forEach(card => {
-        const show = mode === 'semua' || card.classList.contains('is-favorit');
-        card.style.display = show ? '' : 'none';
-    });
-
-    // Sembunyikan sesi yang semua itemnya hidden
-    document.querySelectorAll('.sesi-group').forEach(group => {
-        const visible = [...group.querySelectorAll('.makanan-card')].some(c => c.style.display !== 'none');
-        group.style.display = visible ? '' : 'none';
-    });
 }
 </script>
 @endpush

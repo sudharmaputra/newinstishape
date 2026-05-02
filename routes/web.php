@@ -27,6 +27,11 @@ Route::middleware('auth')->group(function () {
     Route::get('/monitoring', [MonitoringController::class, 'index'])->name('monitoring');
     Route::get('/rekomendasi', [RekomendasiController::class, 'index'])->name('rekomendasi');
     Route::get('/makanan', [MakananController::class, 'index'])->name('makanan.index');
+    Route::get('/blog', [BlogController::class, 'publicIndex'])->name('blog.index');
+    Route::get('/kontak', function () {
+        $admin = \App\Models\User::where('role', 'admin')->first();
+        return view('kontak', compact('admin'));
+    })->name('kontak');
     Route::post('/makanan/{makanan}/suka', [MakananController::class, 'toggleSuka'])->name('makanan.suka');
     Route::get('/admin/pengguna', [PenggunaController::class, 'index'])->name('admin.pengguna');
     Route::get('/admin/manage-makanan', [ManageMakananController::class, 'index'])->name('admin.manage-makanan.index');

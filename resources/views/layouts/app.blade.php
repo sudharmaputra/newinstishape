@@ -5,11 +5,23 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{{ config('app.name') }} — @yield('title', 'Dashboard')</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    <style>
+        /* Desktop: sidebar visible, no margin override, hamburger hidden */
+        #hamburger-btn { display: none; }
+
+        /* Mobile (< 1024px): hide sidebar, remove margin, show hamburger */
+        @media (max-width: 1023px) {
+            #sidebar        { transform: translateX(-100%); }
+            #sidebar.sidebar-open { transform: translateX(0); }
+            #main-content   { margin-left: 0 !important; }
+            #hamburger-btn  { display: block; }
+        }
+    </style>
 </head>
 <body class="bg-gray-50 min-h-screen flex">
 
     {{-- Sidebar --}}
-    <aside class="w-64 bg-white border-r border-gray-100 flex flex-col fixed inset-y-0 z-10 shadow-sm">
+    <aside id="sidebar" class="w-64 bg-white border-r border-gray-100 flex flex-col fixed inset-y-0 z-40 shadow-sm transition-transform duration-300 ease-in-out">
 
         {{-- Brand --}}
         <div class="flex items-center gap-3 px-6 py-5 border-b border-gray-100">
@@ -69,6 +81,16 @@
                 List Makanan
             </a>
 
+            <a href="{{ route('blog.index') }}"
+               class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium
+                      {{ request()->routeIs('blog.index') ? 'bg-emerald-50 text-emerald-700' : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900' }}">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z"/>
+                </svg>
+                Artikel
+            </a>
+
             @if(auth()->user()->isAdmin())
                 <p class="text-xs font-semibold text-gray-400 uppercase tracking-wider px-3 mt-5 mb-2">Admin</p>
 
@@ -126,6 +148,18 @@
                 </a>
 
             @endif
+
+            <div class="mt-auto pt-4">
+                <a href="{{ route('kontak') }}"
+                   class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium
+                          {{ request()->routeIs('kontak') ? 'bg-emerald-50 text-emerald-700' : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900' }}">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/>
+                    </svg>
+                    Kontak Admin
+                </a>
+            </div>
         </nav>
 
         {{-- User info + logout --}}
@@ -159,23 +193,43 @@
         </div>
     </aside>
 
+    {{-- Mobile backdrop --}}
+    <div id="sidebarBackdrop" class="fixed inset-0 bg-black/40 z-30 hidden" onclick="closeSidebar()"></div>
+
     {{-- Main content --}}
-    <div class="flex-1 ml-64 flex flex-col min-h-screen">
+    <div id="main-content" class="flex-1 ml-64 flex flex-col min-h-screen">
 
         {{-- Top bar --}}
-        <header class="bg-white border-b border-gray-100 px-8 py-4 flex items-center justify-between sticky top-0 z-10">
-            <div>
-                <h1 class="text-lg font-bold text-gray-800">@yield('title', 'Dashboard')</h1>
-                <p class="text-xs text-gray-400">{{ now()->translatedFormat('l, d F Y') }}</p>
+        <header class="bg-white border-b border-gray-100 px-4 lg:px-8 py-4 flex items-center justify-between sticky top-0 z-20">
+            <div class="flex items-center gap-3">
+                <button id="hamburger-btn" onclick="toggleSidebar()" class="p-2 rounded-xl text-gray-500 hover:bg-gray-100 transition-colors">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+                    </svg>
+                </button>
+                <div>
+                    <h1 class="text-base lg:text-lg font-bold text-gray-800">@yield('title', 'Dashboard')</h1>
+                    <p class="text-xs text-gray-400 hidden sm:block">{{ now()->translatedFormat('l, d F Y') }}</p>
+                </div>
             </div>
         </header>
 
         {{-- Page content --}}
-        <main class="flex-1 p-8">
+        <main class="flex-1 p-4 lg:p-8">
             @yield('content')
         </main>
     </div>
 
+<script>
+function toggleSidebar() {
+    document.getElementById('sidebar').classList.toggle('sidebar-open');
+    document.getElementById('sidebarBackdrop').classList.toggle('hidden');
+}
+function closeSidebar() {
+    document.getElementById('sidebar').classList.remove('sidebar-open');
+    document.getElementById('sidebarBackdrop').classList.add('hidden');
+}
+</script>
 @stack('scripts')
 </body>
 </html>

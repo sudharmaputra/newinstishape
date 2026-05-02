@@ -154,6 +154,15 @@
   /* Grid 2 */
   .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 
+  /* File location bar */
+  .file-bar {
+    background: #0f172a; border-radius: 8px 8px 0 0;
+    padding: 7px 14px; font-family: monospace; font-size: 11px;
+    color: #7dd3fc; border-bottom: 1px solid #1e293b;
+    display: flex; align-items: center; gap: 6px; margin-top: 12px;
+  }
+  .file-bar + pre { border-radius: 0 0 8px 8px; margin-top: 0; border-top: none; }
+
   /* Anchor offset */
   [id] { scroll-margin-top: 24px; }
 </style>
@@ -208,6 +217,13 @@
   <div class="nav-section">API</div>
   <a href="#api-iot" class="nav-item">IoT API (POST Ukur)</a>
   <a href="#api-fatsecret" class="nav-item">FatSecret API</a>
+
+  <div class="nav-section">Penjelasan Fungsi</div>
+  <a href="#lokasi-file" class="nav-item">Tabel Lokasi File</a>
+  <a href="#semua-rumus" class="nav-item">Semua Rumus</a>
+  <a href="#fn-iot-api" class="nav-item">Fungsi API IoT</a>
+  <a href="#fn-fatsecret" class="nav-item">Fungsi FatSecret</a>
+  <a href="#fn-rekomendasi" class="nav-item">Fungsi Rekomendasi</a>
 </aside>
 
 <!-- MAIN -->
@@ -1172,6 +1188,730 @@ class FoodSearchController extends Controller
 
       <div class="callout callout-warn">
         <strong>Penting:</strong> FatSecret API gratis untuk penggunaan dasar (Platform API). Rate limit berlaku. Jangan simpan token di database, gunakan Laravel Cache seperti yang sudah diimplementasikan di <code>FatSecretService::token()</code>.
+      </div>
+    </div>
+
+    <!-- ==================== TABEL LOKASI FILE ==================== -->
+    <div class="section" id="lokasi-file">
+      <div class="section-title"><span class="dot"></span> Tabel Lokasi File</div>
+      <div class="section-desc">Setiap fitur memiliki tiga komponen: Route (URL), Controller (logika bisnis), dan View (tampilan HTML). Tabel ini memudahkan menemukan file yang perlu diubah untuk setiap fitur.</div>
+
+      <div class="card">
+        <div class="card-header"><span class="card-title">Fitur Pengguna (User)</span></div>
+        <div class="card-body" style="padding:0">
+          <table>
+            <thead><tr><th>Fitur</th><th>URL &amp; Method</th><th>Route Name</th><th>Controller → Method</th><th>View File</th></tr></thead>
+            <tbody>
+              <tr><td>Landing Page</td><td><span class="method-get">GET</span> <code class="route">/</code></td><td><code class="name">landing</code></td><td>Closure (inline di routes/web.php)</td><td><code class="route">views/landing.blade.php</code></td></tr>
+              <tr><td>Form Login</td><td><span class="method-get">GET</span> <code class="route">/login</code></td><td><code class="name">login</code></td><td>AuthController → showLogin</td><td><code class="route">views/auth/login.blade.php</code></td></tr>
+              <tr><td>Proses Login</td><td><span class="method-post">POST</span> <code class="route">/login</code></td><td>–</td><td>AuthController → login</td><td>Redirect ke dashboard</td></tr>
+              <tr><td>Form Register</td><td><span class="method-get">GET</span> <code class="route">/register</code></td><td><code class="name">register</code></td><td>AuthController → showRegister</td><td><code class="route">views/auth/register.blade.php</code></td></tr>
+              <tr><td>Proses Register</td><td><span class="method-post">POST</span> <code class="route">/register</code></td><td>–</td><td>AuthController → register</td><td>Redirect ke login</td></tr>
+              <tr><td>Logout</td><td><span class="method-post">POST</span> <code class="route">/logout</code></td><td><code class="name">logout</code></td><td>AuthController → logout</td><td>Redirect ke login</td></tr>
+              <tr><td>Dashboard</td><td><span class="method-get">GET</span> <code class="route">/dashboard</code></td><td><code class="name">dashboard</code></td><td>DashboardController → index</td><td><code class="route">views/dashboard.blade.php</code></td></tr>
+              <tr><td>Monitoring</td><td><span class="method-get">GET</span> <code class="route">/monitoring</code></td><td><code class="name">monitoring</code></td><td>MonitoringController → index</td><td><code class="route">views/monitoring.blade.php</code></td></tr>
+              <tr><td>Rekomendasi Makanan</td><td><span class="method-get">GET</span> <code class="route">/rekomendasi</code></td><td><code class="name">rekomendasi</code></td><td>RekomendasiController → index</td><td><code class="route">views/rekomendasi.blade.php</code></td></tr>
+              <tr><td>Daftar Makanan</td><td><span class="method-get">GET</span> <code class="route">/makanan</code></td><td><code class="name">makanan.index</code></td><td>MakananController → index</td><td><code class="route">views/makanan/index.blade.php</code></td></tr>
+              <tr><td>Toggle Favorit</td><td><span class="method-post">POST</span> <code class="route">/makanan/{id}/suka</code></td><td><code class="name">makanan.suka</code></td><td>MakananController → toggleSuka</td><td>JSON response (tanpa view)</td></tr>
+              <tr><td>Artikel / Blog</td><td><span class="method-get">GET</span> <code class="route">/blog</code></td><td><code class="name">blog.index</code></td><td>BlogController → publicIndex</td><td><code class="route">views/blog/index.blade.php</code></td></tr>
+              <tr><td>Kontak Admin</td><td><span class="method-get">GET</span> <code class="route">/kontak</code></td><td><code class="name">kontak</code></td><td>Closure (inline di routes/web.php)</td><td><code class="route">views/kontak.blade.php</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><span class="card-title">Fitur Admin</span></div>
+        <div class="card-body" style="padding:0">
+          <table>
+            <thead><tr><th>Fitur</th><th>URL &amp; Method</th><th>Route Name</th><th>Controller → Method</th><th>View File</th></tr></thead>
+            <tbody>
+              <tr><td>Data Pengguna</td><td><span class="method-get">GET</span> <code class="route">/admin/pengguna</code></td><td><code class="name">admin.pengguna</code></td><td>PenggunaController → index</td><td><code class="route">views/admin/pengguna.blade.php</code></td></tr>
+              <tr><td>Kelola Makanan (list)</td><td><span class="method-get">GET</span> <code class="route">/admin/manage-makanan</code></td><td><code class="name">admin.manage-makanan.index</code></td><td>ManageMakananController → index</td><td><code class="route">views/admin/manage-makanan/index.blade.php</code></td></tr>
+              <tr><td>Hapus Makanan</td><td><span class="method-delete">DELETE</span> <code class="route">/admin/manage-makanan/{id}</code></td><td><code class="name">admin.manage-makanan.destroy</code></td><td>ManageMakananController → destroy</td><td>Redirect</td></tr>
+              <tr><td>Laporan Makanan PDF</td><td><span class="method-get">GET</span> <code class="route">/admin/manage-makanan/report</code></td><td><code class="name">admin.manage-makanan.report</code></td><td>ManageMakananController → report</td><td>DomPDF (stream langsung)</td></tr>
+              <tr><td>Laporan Semua User PDF</td><td><span class="method-get">GET</span> <code class="route">/admin/report/all</code></td><td><code class="name">admin.report.all</code></td><td>ReportController → allReport</td><td>DomPDF (stream langsung)</td></tr>
+              <tr><td>Laporan Per User PDF</td><td><span class="method-get">GET</span> <code class="route">/admin/report/user/{id}</code></td><td><code class="name">admin.report.user</code></td><td>ReportController → userReport</td><td>DomPDF (stream langsung)</td></tr>
+              <tr><td>Kelola User (CRUD)</td><td><span class="method-get">GET</span> <code class="route">/admin/user</code></td><td><code class="name">admin.user.*</code></td><td>UserController (Resource)</td><td><code class="route">views/admin/user/</code></td></tr>
+              <tr><td>Kelola Blog (CRUD)</td><td><span class="method-get">GET</span> <code class="route">/admin/blog</code></td><td><code class="name">admin.blog.*</code></td><td>BlogController (Resource)</td><td><code class="route">views/admin/blog/</code></td></tr>
+              <tr><td>Cari Makanan FatSecret</td><td><span class="method-get">GET</span> <code class="route">/admin/cari-makanan</code></td><td><code class="name">admin.food-search</code></td><td>FoodSearchController → index</td><td><code class="route">views/admin/food-search/index.blade.php</code></td></tr>
+              <tr><td>Detail Makanan FatSecret</td><td><span class="method-get">GET</span> <code class="route">/admin/cari-makanan/detail</code></td><td><code class="name">admin.food-search.detail</code></td><td>FoodSearchController → detail</td><td><code class="route">views/admin/food-search/detail.blade.php</code></td></tr>
+              <tr><td>Simpan Makanan FatSecret</td><td><span class="method-post">POST</span> <code class="route">/admin/cari-makanan</code></td><td><code class="name">admin.food-search.store</code></td><td>FoodSearchController → store</td><td>Redirect ke daftar makanan</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><span class="card-title">API Route (untuk Perangkat IoT)</span></div>
+        <div class="card-body" style="padding:0">
+          <table>
+            <thead><tr><th>Fitur</th><th>URL &amp; Method</th><th>Controller → Method</th><th>File Controller</th></tr></thead>
+            <tbody>
+              <tr><td>Kirim Data Pengukuran</td><td><span class="method-post">POST</span> <code class="route">/api/ukur</code></td><td>Api\UkurController → store</td><td><code class="route">app/Http/Controllers/Api/UkurController.php</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== SEMUA RUMUS ==================== -->
+    <div class="section" id="semua-rumus">
+      <div class="section-title"><span class="dot"></span> Semua Rumus yang Digunakan</div>
+      <div class="section-desc">Seluruh rumus matematis di InistiShape, mulai dari BMI hingga distribusi kalori harian, dilengkapi dengan contoh perhitungan nyata.</div>
+
+      <div class="card">
+        <div class="card-header"><span class="card-title">1. Body Mass Index (BMI)</span><span class="card-path">Api/UkurController.php · rekomendasi.blade.php</span></div>
+        <div class="card-body">
+          <div style="background:var(--emerald-light);border:1px solid var(--emerald-border);border-radius:10px;padding:20px;margin-bottom:16px;font-family:monospace;font-size:18px;text-align:center;color:var(--emerald);font-weight:700;">
+            BMI = Berat Badan (kg) &divide; [Tinggi Badan (m)]&sup2;
+          </div>
+          <div class="file-bar">&#128196; app/Http/Controllers/Api/UkurController.php &middot; baris 35–36</div>
+          <pre><code class="language-php">// Implementasi di Api/UkurController.php
+$tinggiMeter = $request->tinggi / 100;            // konversi cm ke meter
+$bmi         = round($request->berat / ($tinggiMeter ** 2), 2);
+
+// Contoh: berat = 60 kg, tinggi = 165 cm
+// tinggiMeter = 165 / 100 = 1.65
+// BMI = 60 / (1.65 * 1.65) = 60 / 2.7225 = 22.04 kg/m²</code></pre>
+          <table style="margin-top:12px">
+            <thead><tr><th>Klasifikasi</th><th>Rentang BMI</th><th>Keterangan</th></tr></thead>
+            <tbody>
+              <tr><td style="color:var(--blue);font-weight:700">Kurus</td><td>BMI &lt; 18</td><td>Kekurangan berat badan, perlu tambah kalori</td></tr>
+              <tr><td style="color:var(--emerald);font-weight:700">Normal</td><td>18 &le; BMI &le; 25</td><td>Berat badan ideal</td></tr>
+              <tr><td style="color:var(--amber);font-weight:700">Gemuk</td><td>BMI &gt; 25</td><td>Kelebihan berat badan, perlu kurangi kalori</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><span class="card-title">2. Total Energy Expenditure (TEE) — Persamaan DRI</span><span class="card-path">resources/views/rekomendasi.blade.php · hitungTEE()</span></div>
+        <div class="card-body">
+          <p style="font-size:13px;color:var(--gray-700);margin-bottom:12px">TEE adalah total kalori yang dibutuhkan tubuh per hari, berdasarkan berat badan (BB), tinggi badan (TB), usia, jenis kelamin, dan tingkat aktivitas fisik (PA). Menggunakan <strong>Persamaan DRI (Dietary Reference Intakes)</strong> dari Institute of Medicine.</p>
+          <p style="font-size:12px;font-weight:700;color:var(--gray-500);margin-bottom:8px">Nilai PA (Physical Activity Factor):</p>
+          <table style="margin-bottom:16px">
+            <thead><tr><th>Aktivitas</th><th>PA Laki-laki</th><th>PA Perempuan</th><th>Contoh Kegiatan</th></tr></thead>
+            <tbody>
+              <tr><td>😴 Sangat Ringan</td><td>1.0</td><td>1.0</td><td>Tidur, duduk seharian</td></tr>
+              <tr><td>🚶 Ringan</td><td>1.11</td><td>1.12</td><td>Jalan kaki ringan, kerja kantoran</td></tr>
+              <tr><td>🏃 Aktif</td><td>1.25</td><td>1.27</td><td>Olahraga 3-5x/minggu</td></tr>
+              <tr><td>🏋️ Sangat Aktif</td><td>1.48</td><td>1.45</td><td>Olahraga berat setiap hari</td></tr>
+            </tbody>
+          </table>
+
+          <div style="background:var(--blue-light);border:1px solid #bfdbfe;border-radius:10px;padding:16px;margin-bottom:12px">
+            <p style="font-size:12px;font-weight:700;color:var(--blue);margin-bottom:8px">&#9794; LAKI-LAKI DEWASA (usia 19–55 tahun)</p>
+            <p style="font-family:monospace;font-size:14px;color:#1e3a8a">TEE = 662 &minus; (9.53 &times; usia) + PA &times; (15.91 &times; BB + 539.6 &times; TB)</p>
+            <p style="font-size:12px;color:var(--gray-500);margin-top:8px"><strong>Contoh:</strong> usia=25, PA=1.25, BB=70 kg, TB=1.70 m<br>
+            = 662 &minus; (9.53&times;25) + 1.25 &times; (15.91&times;70 + 539.6&times;1.70)<br>
+            = 662 &minus; 238.25 + 1.25 &times; (1113.7 + 917.32)<br>
+            = 423.75 + 2538.78 = <strong>2.963 kal/hari</strong></p>
+          </div>
+
+          <div style="background:#fdf2f8;border:1px solid #f9a8d4;border-radius:10px;padding:16px;margin-bottom:12px">
+            <p style="font-size:12px;font-weight:700;color:#9d174d;margin-bottom:8px">&#9792; PEREMPUAN DEWASA (usia 19–55 tahun)</p>
+            <p style="font-family:monospace;font-size:14px;color:#831843">TEE = 354 &minus; (6.91 &times; usia) + PA &times; (9.36 &times; BB + 726 &times; TB)</p>
+            <p style="font-size:12px;color:var(--gray-500);margin-top:8px"><strong>Contoh:</strong> usia=22, PA=1.12, BB=55 kg, TB=1.58 m<br>
+            = 354 &minus; (6.91&times;22) + 1.12 &times; (9.36&times;55 + 726&times;1.58)<br>
+            = 354 &minus; 152.02 + 1.12 &times; (514.8 + 1147.08)<br>
+            = 201.98 + 1861.45 = <strong>2.063 kal/hari</strong></p>
+          </div>
+
+          <div style="background:var(--amber-light);border:1px solid #fcd34d;border-radius:10px;padding:16px">
+            <p style="font-size:12px;font-weight:700;color:var(--amber);margin-bottom:8px">REMAJA (usia 10–18 tahun)</p>
+            <p style="font-family:monospace;font-size:13px;color:#78350f">Laki-laki: 88.5 &minus; (61.9 &times; usia) + PA &times; (26.7 &times; BB + 903 &times; TB) + 25</p>
+            <p style="font-family:monospace;font-size:13px;color:#78350f">Perempuan: 135.3 &minus; (30.8 &times; usia) + PA &times; (10 &times; BB + 934 &times; TB) + 25</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><span class="card-title">3. Total Kalori Harian (+10% TEF)</span><span class="card-path">hitungTEE() → return total</span></div>
+        <div class="card-body">
+          <div style="background:var(--emerald-light);border:1px solid var(--emerald-border);border-radius:10px;padding:20px;margin-bottom:16px;font-family:monospace;font-size:18px;text-align:center;color:var(--emerald);font-weight:700;">
+            Total Kalori Harian = TEE &times; 1.1
+          </div>
+          <p style="font-size:13px;color:var(--gray-700)">Penambahan 10% disebut <strong>TEF (Thermic Effect of Food)</strong> — energi yang dibutuhkan tubuh untuk mencerna, menyerap, dan memetabolisme makanan. Ini adalah praktik standar dalam ilmu gizi.</p>
+          <div class="file-bar">&#128196; resources/views/rekomendasi.blade.php &middot; baris 155</div>
+          <pre><code class="language-javascript">// Implementasi di hitungTEE() — rekomendasi.blade.php
+return {
+    tee:   Math.round(tee),        // TEE Dasar (hasil rumus DRI)
+    total: Math.round(tee * 1.1)   // +10% untuk TEF
+};</code></pre>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><span class="card-title">4. Distribusi Kalori per Sesi Makan</span><span class="card-path">RekomendasiController.php · PORSI constant</span></div>
+        <div class="card-body">
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:16px">
+            <div style="background:#fffbeb;border:1px solid #fcd34d;border-radius:10px;padding:16px;text-align:center">
+              <p style="font-size:24px;margin-bottom:4px">🌅</p>
+              <p style="font-size:13px;font-weight:700;color:#92400e">Sarapan Pagi</p>
+              <p style="font-size:32px;font-weight:800;color:#d97706;line-height:1">30%</p>
+              <p style="font-family:monospace;font-size:12px;color:var(--gray-500)">Total &times; 0.30</p>
+            </div>
+            <div style="background:#eff6ff;border:1px solid #93c5fd;border-radius:10px;padding:16px;text-align:center">
+              <p style="font-size:24px;margin-bottom:4px">☀️</p>
+              <p style="font-size:13px;font-weight:700;color:#1e3a8a">Makan Siang</p>
+              <p style="font-size:32px;font-weight:800;color:var(--blue);line-height:1">40%</p>
+              <p style="font-family:monospace;font-size:12px;color:var(--gray-500)">Total &times; 0.40</p>
+            </div>
+            <div style="background:#eef2ff;border:1px solid #a5b4fc;border-radius:10px;padding:16px;text-align:center">
+              <p style="font-size:24px;margin-bottom:4px">🌙</p>
+              <p style="font-size:13px;font-weight:700;color:#3730a3">Makan Malam</p>
+              <p style="font-size:32px;font-weight:800;color:#6366f1;line-height:1">30%</p>
+              <p style="font-family:monospace;font-size:12px;color:var(--gray-500)">Total &times; 0.30</p>
+            </div>
+          </div>
+          <div class="file-bar">&#128196; app/Http/Controllers/RekomendasiController.php &middot; baris 13</div>
+          <pre><code class="language-php">// Didefinisikan di RekomendasiController.php
+private const PORSI = ['pagi' => 0.30, 'siang' => 0.40, 'malam' => 0.30];
+
+// Contoh penggunaan: Total = 2.200 kal
+// Pagi  = 2200 * 0.30 = 660 kal
+// Siang = 2200 * 0.40 = 880 kal
+// Malam = 2200 * 0.30 = 660 kal</code></pre>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><span class="card-title">5. Kebutuhan Gizi Makro Harian</span><span class="card-path">rekomendasi.blade.php · renderPerhitungan()</span></div>
+        <div class="card-body">
+          <p style="font-size:13px;color:var(--gray-700);margin-bottom:12px">Rasio makro yang digunakan: <strong>70% Karbohidrat &middot; 15% Protein &middot; 15% Lemak</strong>. Karbohidrat dan protein menghasilkan 4 kkal/gram, lemak menghasilkan 9 kkal/gram.</p>
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:12px">
+            <div style="background:#eff6ff;border-radius:10px;padding:14px">
+              <p style="font-size:12px;color:var(--gray-500);margin-bottom:6px">Karbohidrat (70%)</p>
+              <p style="font-family:monospace;font-size:13px;color:var(--blue)">(Total &times; 0.70) &divide; 4</p>
+              <p style="font-size:11px;color:var(--gray-400);margin-top:4px">Contoh 2.200 kal:<br>(2200&times;0.70)&divide;4 = <strong>385 gram</strong></p>
+            </div>
+            <div style="background:var(--emerald-light);border-radius:10px;padding:14px">
+              <p style="font-size:12px;color:var(--gray-500);margin-bottom:6px">Protein (15%)</p>
+              <p style="font-family:monospace;font-size:13px;color:var(--emerald)">(Total &times; 0.15) &divide; 4</p>
+              <p style="font-size:11px;color:var(--gray-400);margin-top:4px">Contoh 2.200 kal:<br>(2200&times;0.15)&divide;4 = <strong>82.5 gram</strong></p>
+            </div>
+            <div style="background:#fff7ed;border-radius:10px;padding:14px">
+              <p style="font-size:12px;color:var(--gray-500);margin-bottom:6px">Lemak (15%)</p>
+              <p style="font-family:monospace;font-size:13px;color:#ea580c">(Total &times; 0.15) &divide; 9</p>
+              <p style="font-size:11px;color:var(--gray-400);margin-top:4px">Contoh 2.200 kal:<br>(2200&times;0.15)&divide;9 = <strong>36.7 gram</strong></p>
+            </div>
+          </div>
+          <div class="callout callout-info">
+            <strong>Mengapa dibagi 4 dan 9?</strong> Setiap gram karbohidrat dan protein menghasilkan 4 kkal energi. Setiap gram lemak menghasilkan 9 kkal. Pembagian ini digunakan untuk mengkonversi "persen kalori" menjadi "jumlah gram yang harus dimakan".
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== FUNGSI API IOT ==================== -->
+    <div class="section" id="fn-iot-api">
+      <div class="section-title"><span class="dot"></span> Penjelasan Fungsi API IoT (/api/ukur)</div>
+      <div class="section-desc">Endpoint ini menerima data dari perangkat IoT (ESP32, Arduino, dll), menghitung BMI, menentukan kategori kesehatan, dan menyimpan ke database. File: <code>app/Http/Controllers/Api/UkurController.php</code></div>
+
+      <div class="callout callout-info">
+        <strong>Alur singkat:</strong> IoT kirim POST dengan id_pengguna + berat + tinggi + tekanan darah &rarr; server cari user &rarr; hitung BMI &rarr; tentukan kategori (Kurus/Normal/Gemuk) &rarr; simpan ke tabel <code>ukurs</code> &rarr; kirim JSON balik ke IoT.
+      </div>
+
+      <div class="card">
+        <div class="card-header"><span class="card-title">store(Request $request) — Alur Lengkap Langkah demi Langkah</span></div>
+        <div class="card-body">
+          <div class="file-bar">&#128196; app/Http/Controllers/Api/UkurController.php &middot; baris 16–74</div>
+          <pre><code class="language-php">// LANGKAH 1: Validasi data yang dikirim IoT
+// Jika ada data yang tidak valid, langsung return error 422
+$validator = Validator::make($request->all(), [
+    'id'        => ['required', 'string', 'exists:users,id_pengguna'],
+    // 'id' bukan primary key! tapi id_pengguna (4 digit unik, misal "0042")
+    // 'exists:users,id_pengguna' = cek apakah nilai ini ada di kolom id_pengguna tabel users
+    'berat'     => ['required', 'numeric', 'min:1', 'max:300'],   // dalam kg
+    'tinggi'    => ['required', 'numeric', 'min:50', 'max:250'],  // dalam cm
+    'sistolik'  => ['required', 'integer', 'min:50', 'max:250'],  // tekanan darah atas, mmHg
+    'diastolik' => ['required', 'integer', 'min:30', 'max:150'],  // tekanan darah bawah, mmHg
+]);
+
+// LANGKAH 2: Cari user berdasarkan id_pengguna (BUKAN primary key id!)
+$pengguna = User::where('id_pengguna', $request->id)->firstOrFail();
+// Kenapa pakai id_pengguna? Karena 4 digit lebih mudah diinput di keypad IoT
+// dibanding primary key database yang bisa sampai 6+ digit
+
+// LANGKAH 3: Hitung BMI
+$tinggiMeter = $request->tinggi / 100;                     // 170 cm -> 1.70 m
+$bmi = round($request->berat / ($tinggiMeter ** 2), 2);    // ** = pangkat
+
+// LANGKAH 4: Tentukan kategori BMI (query ke tabel kategori_bmi)
+// match() adalah switch modern PHP 8+
+private function getKategori(float $bmi): Kategori
+{
+    return match (true) {
+        $bmi < 18  => Kategori::where('kategori_bmi', 'Kurus')->firstOrFail(),
+        $bmi <= 25 => Kategori::where('kategori_bmi', 'Normal')->firstOrFail(),
+        default    => Kategori::where('kategori_bmi', 'Gemuk')->firstOrFail(),
+    };
+}
+
+// LANGKAH 5: Simpan ke tabel ukurs
+$ukur = Ukur::create([
+    'user_id'     => $pengguna->id,       // primary key user (bukan id_pengguna!)
+    'tgl_ukur'    => now()->toDateString(), // tanggal hari ini
+    'berat'       => $request->berat,
+    'tinggi'      => $request->tinggi,
+    'tensi_kon'   => $request->sistolik,  // tensi_kon = sistolik (atas)
+    'tensi_rel'   => $request->diastolik, // tensi_rel = diastolik (bawah)
+    'bmi'         => $bmi,
+    'kategori_id' => $kategori->id,
+]);
+
+// LANGKAH 6: Kirim respons JSON 201 Created ke IoT
+return response()->json(['status' => 'success', 'data' => [...]], 201);</code></pre>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><span class="card-title">Contoh Request &amp; Response JSON</span></div>
+        <div class="card-body">
+          <div class="file-bar">&#128196; Contoh Request &amp; Response — bukan dari file kode, ini ilustrasi format JSON</div>
+          <pre><code class="language-json">// REQUEST dari IoT (POST /api/ukur)
+{
+  "id": "0042",
+  "berat": 68.5,
+  "tinggi": 170,
+  "sistolik": 120,
+  "diastolik": 80
+}
+
+// RESPONSE sukses (HTTP 201)
+{
+  "status": "success",
+  "message": "Data pengukuran berhasil disimpan",
+  "data": {
+    "id_ukur": 15,
+    "pengguna": "Budi Santoso",
+    "tgl_ukur": "2026-05-01",
+    "berat": 68.5,
+    "tinggi": 170,
+    "bmi": 23.70,
+    "kategori": "Normal",
+    "tensi": "120/80 mmHg"
+  }
+}
+
+// RESPONSE validasi gagal (HTTP 422)
+{
+  "status": "error",
+  "message": "Data tidak valid",
+  "errors": {
+    "id": ["The selected id is invalid."]
+  }
+}</code></pre>
+        </div>
+      </div>
+
+      <div class="callout callout-warn">
+        <strong>Mengapa menggunakan id_pengguna (4 digit) bukan id database?</strong> Perangkat IoT memiliki keterbatasan input — biasanya hanya keypad numerik kecil. ID 4 digit (misal "0042") jauh lebih mudah dimasukkan manual dibanding primary key database yang bisa berupa angka panjang. id_pengguna di-generate otomatis unik saat user mendaftar melalui Laravel model event <code>User::creating</code> di <code>app/Models/User.php</code>.
+      </div>
+    </div>
+
+    <!-- ==================== FUNGSI FATSECRET ==================== -->
+    <div class="section" id="fn-fatsecret">
+      <div class="section-title"><span class="dot"></span> Penjelasan Fungsi FatSecretService</div>
+      <div class="section-desc">FatSecretService mengelola seluruh komunikasi dengan FatSecret API — mulai dari autentikasi OAuth2, pencarian makanan, hingga ekstraksi dan normalisasi data nutrisi. File: <code>app/Services/FatSecretService.php</code></div>
+
+      <div class="card">
+        <div class="card-header"><span class="card-title">token() — Ambil Access Token OAuth2 dengan Cache</span><span class="card-path">private function token(): string</span></div>
+        <div class="card-body">
+          <div class="file-bar">&#128196; app/Services/FatSecretService.php &middot; baris 13–28</div>
+          <pre><code class="language-php">private function token(): string
+{
+    // Cache::remember(key, seconds, callback)
+    // Pertama kali dipanggil: jalankan callback, simpan hasilnya ke cache
+    // Berikutnya (selama belum 82800 detik): langsung ambil dari cache
+    // 82800 detik = 23 jam (lebih pendek dari 24 jam sebagai safety margin)
+    return Cache::remember('fatsecret_token', 82800, function () {
+
+        $res = Http::asForm()
+            ->withBasicAuth(
+                config('services.fatsecret.client_id'),      // dari .env: FATSECRET_CLIENT_ID
+                config('services.fatsecret.client_secret')   // dari .env: FATSECRET_CLIENT_SECRET
+            )
+            ->post('https://oauth.fatsecret.com/connect/token', [
+                'grant_type' => 'client_credentials',  // flow OAuth2 tanpa login user
+                'scope'      => 'basic',                // akses data makanan dasar
+            ]);
+
+        return $res->json('access_token');  // ambil token dari JSON response
+    });
+}
+
+// Tanpa cache: setiap pencarian makanan = 1 request token + 1 request data = 2 request
+// Dengan cache: setiap pencarian = 1 request data saja (token dipakai ulang 23 jam)</code></pre>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><span class="card-title">search() — Cari Makanan dari Database FatSecret</span><span class="card-path">public function search(string $query, int $page, int $perPage): array</span></div>
+        <div class="card-body">
+          <div class="file-bar">&#128196; app/Services/FatSecretService.php &middot; baris 30–54</div>
+          <pre><code class="language-php">public function search(string $query = 'nasi', int $page = 0, int $perPage = 20): array
+{
+    $res = Http::withToken($this->token())   // kirim Bearer token di header
+        ->get("{$this->apiUrl}/foods/search/v1", [
+            'search_expression' => $query,
+            'page_number'       => $page,    // PENTING: 0-indexed! halaman 1 = page_number 0
+            'max_results'       => $perPage,
+            'format'            => 'json',
+        ]);
+
+    $data = $res->json('foods') ?? [];
+    $raw  = $data['food'] ?? [];
+
+    // BUG FIX PENTING dari FatSecret API:
+    // Jika hasil hanya 1 item, API mengembalikan OBJECT bukan ARRAY
+    // Kita deteksi dengan cek apakah key 'food_id' ada langsung di $raw
+    if (isset($raw['food_id'])) {
+        $raw = [$raw];   // bungkus dalam array agar konsisten
+    }
+
+    return [
+        'foods'    => collect($raw)->map(fn($f) => $this->parse($f))->values(),
+        // setiap item diproses oleh parse() untuk ekstrak nilai nutrisi dari teks
+        'total'    => (int) ($data['total_results'] ?? 0),
+        'page'     => (int) ($data['page_number'] ?? 0),
+        'per_page' => (int) ($data['max_results'] ?? $perPage),
+    ];
+}
+
+// Di FoodSearchController, page dari URL (1-indexed) dikonversi ke 0-indexed:
+// $page = $request->input('page', 1) - 1;</code></pre>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><span class="card-title">parse() — Ekstrak Nutrisi dari Teks Deskripsi FatSecret</span><span class="card-path">private function parse(array $food): array</span></div>
+        <div class="card-body">
+          <p style="font-size:13px;color:var(--gray-700);margin-bottom:12px">Endpoint <code>foods/search</code> tidak mengembalikan data nutrisi terstruktur — hanya string deskripsi seperti: <code>"Per 100g - Calories: 130kcal | Fat: 2.50g | Carbs: 25.30g | Protein: 3.20g"</code>. Fungsi <code>parse()</code> mengekstrak angka dari teks ini menggunakan <strong>regex (Regular Expression)</strong>.</p>
+          <div class="file-bar">&#128196; app/Services/FatSecretService.php &middot; baris 119–161</div>
+          <pre><code class="language-php">private function parse(array $food): array
+{
+    $desc = $food['food_description'] ?? '';
+    // Contoh $desc: "Per 100g - Calories: 130kcal | Fat: 2.50g | Carbs: 25.30g | Protein: 3.20g"
+
+    // Regex: [\d.]+ artinya "satu atau lebih digit atau titik" = angka desimal
+    // Tanda kurung () menangkap hasil yang cocok ke $cal[1], $fat[1], dst.
+    preg_match('/Calories:\s*([\d.]+)/i', $desc, $cal);      // -> $cal[1]  = "130"
+    preg_match('/Fat:\s*([\d.]+)/i',      $desc, $fat);      // -> $fat[1]  = "2.50"
+    preg_match('/Carbs:\s*([\d.]+)/i',    $desc, $carbs);    // -> $carbs[1]= "25.30"
+    preg_match('/Protein:\s*([\d.]+)/i',  $desc, $protein);  // -> $protein[1]= "3.20"
+
+    // NORMALISASI KE PER 100g
+    // Jika deskripsi "Per 200g", nilai nutrisi perlu dikonversi ke per 100g
+    $servingGrams = null;
+    if (preg_match('/\bPer\s+([\d.]+)\s*g\b/i', $desc, $m)) {
+        $servingGrams = (float) $m[1];   // tangkap "200" dari "Per 200g"
+    } elseif (preg_match('/\(([\d.]+)\s*g\)/i', $desc, $m)) {
+        $servingGrams = (float) $m[1];   // alternatif format "(200g)"
+    }
+
+    if ($servingGrams > 0) {
+        $f = 100 / $servingGrams;        // faktor konversi ke per 100g
+        // Contoh: serving 200g, kalori 260 -> 260 * (100/200) = 130 kal per 100g
+        $kalori = round($kalori * $f, 1);
+        // ... diulang untuk lemak, karbo, protein
+    }
+
+    return [
+        'food_id'       => $food['food_id'],
+        'nama_makanan'  => $food['food_name'],
+        'kalori'        => $kalori,
+        'kelas_protein' => $this->kelasProtein($prot),
+        'kelas_karbo'   => $this->kelasKarbo($karbohidrat),
+        'kelas_lemak'   => $this->kelasLemak($lemak),
+    ];
+}</code></pre>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><span class="card-title">getFood() — Detail Makanan Akurat via food/v4</span><span class="card-path">public function getFood(string $foodId): array</span></div>
+        <div class="card-body">
+          <p style="font-size:13px;color:var(--gray-700);margin-bottom:12px">Dipakai saat admin melihat detail makanan sebelum disimpan. Endpoint <code>food/v4</code> mengembalikan data terstruktur per sajian (serving), sehingga nilai nutrisi lebih akurat daripada menggunakan <code>parse()</code> yang mengandalkan regex dari string.</p>
+          <div class="file-bar">&#128196; app/Services/FatSecretService.php &middot; baris 59–117</div>
+          <pre><code class="language-php">// Sistem mencari sajian terbaik dengan 3 PRIORITAS:
+
+// PRIORITAS 1: Sajian yang sudah persis 100g (paling akurat, langsung pakai)
+$s = collect($servings)->first(
+    fn($s) => (float)($s['metric_serving_amount'] ?? 0) === 100.0
+           && ($s['metric_serving_unit'] ?? '') === 'g'
+);
+
+// PRIORITAS 2: Ada sajian dalam gram (bukan 100g) -> konversi dengan faktor
+if (!$s) {
+    $s = collect($servings)
+        ->filter(fn($s) => ($s['metric_serving_unit'] ?? '') === 'g'
+                        && (float)($s['metric_serving_amount'] ?? 0) > 0)
+        ->first();
+
+    if ($s) {
+        $f = 100 / (float) $s['metric_serving_amount'];  // misal: 100/150 = 0.667
+        $s = array_merge($s, [
+            'calories' => round((float)($s['calories'] ?? 0) * $f, 1),
+            // kalori per 150g * (100/150) = kalori per 100g
+        ]);
+    }
+}
+
+// PRIORITAS 3: Tidak ada data gram sama sekali -> pakai sajian pertama apa adanya
+$s = $s ?? ($servings[0] ?? []);</code></pre>
+          <div class="callout callout-success" style="margin-top:12px">
+            <strong>Hasil di-cache 1 jam per food_id:</strong> <code>Cache::remember("fatsecret_food_{$foodId}", 3600, ...)</code>. Jika admin melihat detail makanan yang sama berkali-kali, data diambil dari cache Laravel, bukan memanggil FatSecret API berulang kali.
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><span class="card-title">kelasProtein() &middot; kelasKarbo() &middot; kelasLemak() &middot; levelClass()</span><span class="card-path">private functions</span></div>
+        <div class="card-body">
+          <p style="font-size:13px;color:var(--gray-700);margin-bottom:12px">Menentukan level nutrisi per 100 gram makanan. Level ini digunakan oleh sistem rekomendasi untuk mencocokkan makanan dengan kebutuhan pengguna berdasarkan kategori BMI-nya.</p>
+          <table style="margin-bottom:16px">
+            <thead><tr><th>Nutrisi</th><th style="color:var(--emerald)">Rendah</th><th style="color:var(--amber)">Sedang</th><th style="color:var(--red)">Tinggi</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Protein</strong></td><td>&lt; 5 gram/100g</td><td>5 – 10 gram/100g</td><td>&gt; 10 gram/100g</td></tr>
+              <tr><td><strong>Karbohidrat</strong></td><td>&lt; 10 gram/100g</td><td>10 – 25 gram/100g</td><td>&gt; 25 gram/100g</td></tr>
+              <tr><td><strong>Lemak</strong></td><td>&lt; 3 gram/100g</td><td>3 – 10 gram/100g</td><td>&gt; 10 gram/100g</td></tr>
+            </tbody>
+          </table>
+          <div class="file-bar">&#128196; app/Services/FatSecretService.php &middot; baris 163–191</div>
+          <pre><code class="language-php">private function kelasProtein(float $g): array
+{
+    // Ternary bersarang: jika g < 5 -> Rendah, jika <= 10 -> Sedang, sisanya Tinggi
+    $level = $g < 5 ? 'Rendah' : ($g <= 10 ? 'Sedang' : 'Tinggi');
+    return [
+        'label' => $level,                      // teks yang ditampilkan: "Rendah"
+        'class' => $this->levelClass($level),   // kelas CSS untuk warna badge
+    ];
+}
+
+private function levelClass(string $level): string
+{
+    return match($level) {
+        'Rendah' => 'bg-emerald-50 text-emerald-600',  // hijau = aman/rendah
+        'Sedang' => 'bg-amber-50 text-amber-600',       // kuning = menengah
+        'Tinggi' => 'bg-red-50 text-red-600',           // merah = tinggi/waspadai
+        default  => 'bg-gray-50 text-gray-400',
+    };
+    // Kelas Tailwind ini langsung dipakai di tampilan HTML sebagai class badge
+}</code></pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== FUNGSI REKOMENDASI ==================== -->
+    <div class="section" id="fn-rekomendasi">
+      <div class="section-title"><span class="dot"></span> Penjelasan Fungsi Sistem Rekomendasi</div>
+      <div class="section-desc">Sistem rekomendasi berjalan sepenuhnya di sisi klien (JavaScript di browser). Server PHP hanya mengirim data, semua kalkulasi dilakukan di JS. File utama: <code>resources/views/rekomendasi.blade.php</code></div>
+
+      <div class="callout callout-info">
+        <strong>Alur keseluruhan:</strong> PHP kirim data makanan + profil user ke view &rarr; user pilih tingkat aktivitas &rarr; JS hitung TEE &rarr; JS filter makanan sesuai kategori BMI &rarr; Fisher-Yates shuffle &rarr; tampilkan 3 rekomendasi acak per sesi makan (pagi/siang/malam).
+      </div>
+
+      <div class="card">
+        <div class="card-header"><span class="card-title">Data dari Server ke JavaScript (RekomendasiController.php)</span></div>
+        <div class="card-body">
+          <div class="file-bar">&#128196; app/Http/Controllers/RekomendasiController.php · baris 15–43 &amp; resources/views/rekomendasi.blade.php · baris 114–120</div>
+          <pre><code class="language-php">// PHP mengirim ke view:
+return view('rekomendasi', [
+    'makananJson' => $semuaMakanan->values(),  // semua makanan dalam format JSON
+    'gender'      => $user->jenis_kel ?? 'L', // 'L' atau 'P'
+    'usia'        => $user->tgl_lahir?->age ?? 0,  // usia dalam tahun
+    'bb'          => $ukurTerkini?->berat ?? 0,     // berat badan dalam kg
+    'tb'          => $ukurTerkini ? $ukurTerkini->tinggi / 100 : 0,  // tinggi dalam METER!
+    // Ingat: tinggi disimpan dalam cm, dibagi 100 agar jadi meter untuk rumus TEE
+]);
+
+// Di view, data masuk ke variabel JavaScript via Blade:
+const gender = '{{ $gender }}';           // 'L' atau 'P'
+const usia   = {{ $usia }};              // angka tahun, misal: 22
+const bb     = {{ $bb }};               // kg, misal: 68.5
+const tb     = {{ $tb }};               // meter, misal: 1.70
+const semuaMakanan = @json($makananJson); // PHP array -> JavaScript array
+
+// Setiap item makanan punya struktur:
+// { id, nama_makanan, kalori, protein, karbohidrat, lemak, waktu_makan, disukai }
+// protein/karbohidrat/lemak berisi LABEL: "Rendah", "Sedang", atau "Tinggi"</code></pre>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><span class="card-title">hitungTEE(pa) — Fungsi Hitung Kebutuhan Kalori</span></div>
+        <div class="card-body">
+          <div class="file-bar">&#128196; resources/views/rekomendasi.blade.php &middot; baris 139–156</div>
+          <pre><code class="language-javascript">function hitungTEE(pa) {
+    // pa = Physical Activity factor (nilai dari dropdown yang user pilih)
+    if (!bb || !tb) return { tee: 0, total: 0 };
+    // Jika belum ada data pengukuran, kembalikan 0
+
+    let tee = 0;
+    if (usia >= 19 && usia <= 55) {
+        // Dewasa: gunakan persamaan DRI dewasa
+        tee = gender === 'L'
+            ? 662 - (9.53 * usia) + pa * (15.91 * bb + 539.6 * tb)
+            : 354 - (6.91 * usia) + pa * (9.36  * bb + 726   * tb);
+    } else if (usia >= 10) {
+        // Remaja 10-18 tahun
+        tee = gender === 'L'
+            ? 88.5 - (61.9 * usia) + pa * (26.7 * bb + 903 * tb) + 25
+            : 135.3 - (30.8 * usia) + pa * (10  * bb + 934 * tb) + 25;
+    } else {
+        // Anak di bawah 10 tahun (konstanta +20 bukan +25)
+        tee = gender === 'L'
+            ? 88.5 - (61.9 * usia) + pa * (26.7 * bb + 903 * tb) + 20
+            : 135.3 - (30.8 * usia) + pa * (10  * bb + 934 * tb) + 20;
+    }
+
+    return {
+        tee:   Math.round(tee),        // TEE Dasar (dibulatkan ke kalori bulat)
+        total: Math.round(tee * 1.1)   // +10% untuk Thermic Effect of Food
+    };
+}</code></pre>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><span class="card-title">ATURAN — Aturan Filter Makanan per Kategori BMI</span></div>
+        <div class="card-body">
+          <div class="file-bar">&#128196; resources/views/rekomendasi.blade.php &middot; baris 159–163</div>
+          <pre><code class="language-javascript">const ATURAN = {
+    Kurus: {
+        protein:      ['Sedang', 'Tinggi'],    // perlu protein cukup untuk menambah massa
+        karbohidrat:  ['Sedang', 'Tinggi'],    // perlu energi (karbo) untuk berat naik
+        lemak:        ['Sedang', 'Tinggi'],    // lemak sehat juga dibutuhkan
+    },
+    Normal: {
+        protein:      ['Rendah', 'Sedang', 'Tinggi'],  // tidak ada pembatasan
+        karbohidrat:  ['Rendah', 'Sedang', 'Tinggi'],  // semua level boleh
+        lemak:        ['Rendah', 'Sedang', 'Tinggi'],  // menjaga keseimbangan
+    },
+    Gemuk: {
+        protein:      ['Sedang', 'Tinggi'],    // protein tetap penting (massa otot)
+        karbohidrat:  ['Rendah', 'Sedang'],    // batasi karbo (kurangi kalori)
+        lemak:        ['Rendah', 'Sedang'],    // batasi lemak (kurangi kalori)
+    },
+};</code></pre>
+          <table style="margin-top:12px">
+            <thead><tr><th>BMI</th><th>Protein</th><th>Karbohidrat</th><th>Lemak</th><th>Tujuan</th></tr></thead>
+            <tbody>
+              <tr><td><span style="background:#dbeafe;color:#1e40af;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:700">Kurus &lt;18</span></td><td>Sedang / Tinggi</td><td>Sedang / Tinggi</td><td>Sedang / Tinggi</td><td>Naikkan berat badan</td></tr>
+              <tr><td><span style="background:#dcfce7;color:#166534;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:700">Normal 18–25</span></td><td>Semua</td><td>Semua</td><td>Semua</td><td>Jaga keseimbangan</td></tr>
+              <tr><td><span style="background:#fed7aa;color:#9a3412;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:700">Gemuk &gt;25</span></td><td>Sedang / Tinggi</td><td>Rendah / Sedang</td><td>Rendah / Sedang</td><td>Turunkan berat badan</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><span class="card-title">hitungSkorMakanan() — Filter + Scoring Makanan</span></div>
+        <div class="card-body">
+          <div class="file-bar">&#128196; resources/views/rekomendasi.blade.php &middot; baris 167–182</div>
+          <pre><code class="language-javascript">function hitungSkorMakanan(makanan, sesiKalori) {
+    const aturan = ATURAN[kategori] || ATURAN['Normal'];
+
+    // FILTER: makanan harus lolos KETIGA syarat sekaligus (AND, bukan OR)
+    const lolos =
+        aturan.protein.includes(makanan.protein) &&
+        aturan.karbohidrat.includes(makanan.karbohidrat) &&
+        aturan.lemak.includes(makanan.lemak);
+
+    if (!lolos) return 0;
+    // Jika satu syarat saja tidak terpenuhi, skor = 0
+    // Makanan dengan skor 0 tidak akan pernah muncul sebagai rekomendasi
+
+    // SCORING: seberapa dekat kalori makanan dengan budget sesi?
+    const selisih     = Math.abs(makanan.kalori - sesiKalori);
+    const kaloriScore = Math.max(0, 1 - selisih / sesiKalori);
+    // sesiKalori = budget kalori untuk sesi itu (misal: 660 kal untuk pagi)
+    // makanan dengan kalori 620 kal: selisih = 40, score = 1 - 40/660 = 0.939
+    // makanan dengan kalori 300 kal: selisih = 360, score = 1 - 360/660 = 0.455
+
+    return kaloriScore * 100;   // dalam persen 0-100%
+}
+
+// CATATAN PENTING: Scoring hanya digunakan sebagai informasi tampilan (badge %)
+// Pemilihan makanan untuk rekomendasi dilakukan secara ACAK (Fisher-Yates)
+// bukan berdasarkan skor tertinggi, agar variasi rekomendasi lebih beragam</code></pre>
+          <div class="callout callout-danger" style="margin-top:12px">
+            <strong>Aturan ALL-or-NOTHING:</strong> Makanan harus lolos SEMUA 3 syarat nutrisi (protein AND karbohidrat AND lemak). Jika salah satu saja tidak sesuai aturan BMI, makanan langsung gugur dan tidak akan direkomendasikan sama sekali — tidak peduli berapa pun nilai kalorinya.
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><span class="card-title">Fisher-Yates Shuffle — Acak Rekomendasi agar Tidak Monoton</span></div>
+        <div class="card-body">
+          <p style="font-size:13px;color:var(--gray-700);margin-bottom:12px">Setelah semua makanan yang lolos syarat dikumpulkan, urutannya diacak menggunakan algoritma Fisher-Yates sebelum diambil 3 teratas. Tujuannya agar rekomendasi tidak selalu menampilkan makanan yang sama setiap hari meski data makanan tidak berubah.</p>
+          <div class="file-bar">&#128196; resources/views/rekomendasi.blade.php &middot; baris 382–396</div>
+          <pre><code class="language-javascript">// Untuk setiap sesi (pagi / siang / malam):
+const lolos = semuaMakanan
+    .filter(m => m.waktu_makan === sesi)       // filter berdasarkan waktu makan
+    .map(m => ({ makanan: m, skor: hitungSkorMakanan(m, sesiKalori) }))
+    .filter(item => item.skor > 0);            // buang yang tidak lolos aturan (skor 0)
+
+// Fisher-Yates Shuffle: tukar elemen dari indeks terakhir ke depan, satu per satu
+// Hasilnya: setiap permutasi memiliki probabilitas kemunculan yang sama
+for (let i = lolos.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));  // pilih indeks acak antara 0..i
+    [lolos[i], lolos[j]] = [lolos[j], lolos[i]];   // tukar (swap) dua elemen
+}
+
+// Ambil hanya 3 makanan pertama setelah diacak
+const scored = lolos.slice(0, 3);
+// Hasilnya: 3 makanan yang BERBEDA-BEDA setiap reload halaman</code></pre>
+          <div class="callout callout-warn" style="margin-top:12px">
+            <strong>Mengapa Fisher-Yates bukan <code>.sort(() => Math.random() - 0.5)</code>?</strong> Teknik sort dengan random comparator tidak menghasilkan distribusi yang merata — beberapa permutasi lebih sering muncul daripada yang lain karena cara kerja algoritma sort. Fisher-Yates O(n) menghasilkan <em>true uniform shuffle</em> — setiap urutan memiliki probabilitas yang benar-benar sama.
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><span class="card-title">toggleSuka() — Toggle Favorit Makanan (AJAX tanpa Reload)</span></div>
+        <div class="card-body">
+          <div class="file-bar">&#128196; resources/views/rekomendasi.blade.php &middot; baris 431–452</div>
+          <pre><code class="language-javascript">// Template URL dengan placeholder yang diganti saat runtime
+// Ini menghindari hardcode URL dan tetap memanfaatkan Laravel route helper
+const sukaUrl = id => '{{ route("makanan.suka", ["makanan" => "__ID__"]) }}'
+    .replace('__ID__', id);
+// Contoh hasil: "/makanan/5/suka"
+
+async function toggleSuka(id, btn) {
+    try {
+        const res = await fetch(sukaUrl(id), {
+            method:  'POST',
+            headers: {
+                'X-CSRF-TOKEN': csrfToken,     // token keamanan Laravel (wajib untuk POST)
+                'Accept':       'application/json',   // minta response JSON dari Laravel
+            },
+        });
+        const data = await res.json();
+        // data.disukai = true  (baru di-favoritkan)
+        // data.disukai = false (baru di-unfavoritkan)
+
+        // Update tampilan ikon hati LANGSUNG, tanpa reload halaman
+        const svg = btn.querySelector('svg');
+        svg.setAttribute('style', heartStyle(data.disukai));
+        // KENAPA setAttribute('style', ...) bukan className?
+        // SVG tidak punya property className biasa - mengembalikan SVGAnimatedString
+        // Dan Tailwind JIT tidak include class yang dibuat dinamis di JS string
+        // Solusi: pakai inline style dengan warna hex langsung:
+        // heartStyle(true)  -> 'color:#ef4444; fill:#ef4444;'  (merah)
+        // heartStyle(false) -> 'color:#d1d5db; fill:none;'     (abu-abu)
+
+        // Sinkron state di array semuaMakanan agar re-render ulang halaman konsisten
+        const m = semuaMakanan.find(m => m.id === id);
+        if (m) m.disukai = data.disukai;
+
+    } catch (e) {
+        console.error('Gagal toggle favorit', e);
+    }
+}</code></pre>
+        </div>
       </div>
     </div>
 

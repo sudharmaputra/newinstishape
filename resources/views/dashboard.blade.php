@@ -15,7 +15,7 @@
 
     {{-- Admin stats --}}
     @if(auth()->user()->isAdmin() && !empty($stats))
-        <div class="grid grid-cols-2 gap-4 mb-6">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
             <div class="bg-white rounded-2xl p-5 border border-gray-100 shadow-sm flex items-center gap-4">
                 <div class="w-12 h-12 rounded-xl bg-blue-50 flex items-center justify-center">
                     <svg class="w-6 h-6 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -44,10 +44,10 @@
     @endif
 
     {{-- Main grid --}}
-    <div class="grid grid-cols-3 gap-4">
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
 
         {{-- BMI Card --}}
-        <div class="col-span-2 bg-white rounded-2xl border border-gray-100 shadow-sm p-6">
+        <div class="col-span-1 lg:col-span-2 bg-white rounded-2xl border border-gray-100 shadow-sm p-6">
             <div class="flex items-center justify-between mb-5">
                 <h3 class="font-semibold text-gray-800">Pengukuran Terakhir</h3>
                 @if($ukurTerkini)
@@ -56,7 +56,7 @@
             </div>
 
             @if($ukurTerkini)
-                <div class="grid grid-cols-3 gap-4">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                     {{-- BMI --}}
                     @php
                         $bmi = $ukurTerkini->bmi;
@@ -76,7 +76,7 @@
                     </div>
 
                     {{-- Stats --}}
-                    <div class="col-span-2 grid grid-cols-2 gap-3">
+                    <div class="col-span-1 sm:col-span-2 grid grid-cols-2 gap-3">
                         <div class="bg-gray-50 rounded-xl p-4">
                             <p class="text-xs text-gray-400 mb-1">Berat Badan</p>
                             <p class="text-2xl font-bold text-gray-800">{{ $ukurTerkini->berat }}</p>
@@ -271,6 +271,9 @@
 
     const pointColors = values.map(v => (v >= 18 && v <= 25) ? '#10b981' : '#fb923c');
 
+    const yMin = Math.floor(Math.min(...values) - 1.5);
+    const yMax = Math.ceil(Math.max(...values) + 1.5);
+
     new Chart(document.getElementById('chartBmi'), {
         type: 'line',
         data: {
@@ -307,8 +310,8 @@
             },
             scales: {
                 y: {
-                    min: 10,
-                    max: 40,
+                    min: yMin,
+                    max: yMax,
                     grid: { color: '#f3f4f6' },
                     ticks: { color: '#9ca3af', font: { size: 11 } },
                 },
