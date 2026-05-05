@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 #[Fillable([
-    'gambar_mk', 'nama_makanan', 'deskripsi', 'energi', 'kalori',
+    'gambar_mk', 'nama_makanan', 'sajian', 'deskripsi', 'energi', 'kalori',
     'lemak', 'protein', 'karbohidrat', 'waktu_makan', 'user_id',
 ])]
 class Makanan extends Model

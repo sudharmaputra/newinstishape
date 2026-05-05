@@ -28,6 +28,7 @@ class RekomendasiController extends Controller
             'karbohidrat' => $m->karbohidrat,
             'lemak'       => $m->lemak,
             'waktu_makan' => $m->waktu_makan,
+            'sajian'      => $m->sajian,
             'disukai'     => $sukaIds->has($m->id),
         ]);
 

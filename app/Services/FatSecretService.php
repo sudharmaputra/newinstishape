@@ -101,6 +101,16 @@ class FatSecretService
             $karbohidrat = (float) ($s['carbohydrate'] ?? 0);
             $protein     = (float) ($s['protein']      ?? 0);
 
+            $allServings = collect($servings)->map(fn($sv) => [
+                'serving_description'   => $sv['serving_description'] ?? '',
+                'metric_serving_amount' => isset($sv['metric_serving_amount']) ? (float) $sv['metric_serving_amount'] : null,
+                'metric_serving_unit'   => $sv['metric_serving_unit'] ?? null,
+                'kalori'                => round((float) ($sv['calories']     ?? 0), 1),
+                'karbohidrat'           => round((float) ($sv['carbohydrate'] ?? 0), 2),
+                'protein'               => round((float) ($sv['protein']      ?? 0), 2),
+                'lemak'                 => round((float) ($sv['fat']          ?? 0), 2),
+            ])->values()->all();
+
             return [
                 'food_id'        => $food['food_id']   ?? $foodId,
                 'nama_makanan'   => $food['food_name'] ?? '',
@@ -112,6 +122,7 @@ class FatSecretService
                 'kelas_protein'  => $this->kelasProtein($protein),
                 'kelas_karbo'    => $this->kelasKarbo($karbohidrat),
                 'kelas_lemak'    => $this->kelasLemak($lemak),
+                'servings'       => $allServings,
             ];
         });
     }
@@ -138,12 +149,19 @@ class FatSecretService
             $servingGrams = (float) $m[1];
         }
 
+        $isPer100g = false;
         if ($servingGrams > 0) {
             $f = 100 / $servingGrams;
             $kalori      = round($kalori      * $f, 1);
             $lemak       = round($lemak       * $f, 1);
             $karbohidrat = round($karbohidrat * $f, 1);
             $prot        = round($prot        * $f, 1);
+            $isPer100g   = true;
+        }
+
+        // Cek apakah description sudah menyebut "Per 100g" secara eksplisit
+        if (!$isPer100g && preg_match('/\bPer\s+100\s*g\b/i', $desc)) {
+            $isPer100g = true;
         }
 
         return [
@@ -154,6 +172,7 @@ class FatSecretService
             'lemak'          => $lemak,
             'karbohidrat'    => $karbohidrat,
             'protein'        => $prot,
+            'is_per_100g'    => $isPer100g,
             'kelas_protein'  => $this->kelasProtein($prot),
             'kelas_karbo'    => $this->kelasKarbo($karbohidrat),
             'kelas_lemak'    => $this->kelasLemak($lemak),

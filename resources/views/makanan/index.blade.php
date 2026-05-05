@@ -49,8 +49,8 @@
         class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-gray-200 text-sm focus:outline-none focus:border-emerald-400 focus:ring-2 focus:ring-emerald-100">
 </div>
 
-{{-- Filter tab favorite --}}
-<div class="flex items-center gap-2 mb-6">
+{{-- Filter tab --}}
+<div class="flex flex-wrap items-center gap-2 mb-6">
     <button onclick="filterMakanan('semua')" id="tabSemua"
         class="tab-btn px-4 py-2 rounded-xl text-sm font-medium bg-emerald-600 text-white transition-colors">
         Semua Menu
@@ -59,6 +59,17 @@
         class="tab-btn px-4 py-2 rounded-xl text-sm font-medium bg-white border border-gray-200 text-gray-600 hover:bg-gray-50 transition-colors">
         ❤️ Favorit Saya
     </button>
+
+    <div class="ml-auto flex items-center gap-1 p-1 bg-gray-100 rounded-xl">
+        <button onclick="setSajian('per_100g')" id="btn100g"
+            class="px-4 py-2 rounded-lg text-xs font-semibold transition-all bg-white text-emerald-700 shadow-sm">
+            Per 100g
+        </button>
+        <button onclick="setSajian('per_serving')" id="btnServing"
+            class="px-4 py-2 rounded-lg text-xs font-semibold transition-all text-gray-500 hover:text-gray-700">
+            Per Serving
+        </button>
+    </div>
 </div>
 
 {{-- Grup per sesi --}}
@@ -82,7 +93,8 @@
                     <div class="makanan-card bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden flex flex-col
                                 {{ $item->disukai_user ? 'is-favorit' : '' }}"
                          data-id="{{ $item->id }}"
-                         data-nama="{{ strtolower($item->nama_makanan) }}">
+                         data-nama="{{ strtolower($item->nama_makanan) }}"
+                         data-sajian="{{ $item->sajian ?? '' }}">
 
                         {{-- Gambar / placeholder --}}
                         <div class="h-32 {{ $info['bg'] }} flex items-center justify-center">
@@ -162,6 +174,16 @@
 const csrfToken  = '{{ csrf_token() }}';
 const LIMIT      = 4;
 let   activeFilter = 'semua';
+let   modeSajian   = 'per_100g';
+
+function setSajian(mode) {
+    modeSajian = mode;
+    document.getElementById('btn100g').className    = 'px-4 py-2 rounded-lg text-xs font-semibold transition-all ' +
+        (mode === 'per_100g' ? 'bg-white text-emerald-700 shadow-sm' : 'text-gray-500 hover:text-gray-700');
+    document.getElementById('btnServing').className = 'px-4 py-2 rounded-lg text-xs font-semibold transition-all ' +
+        (mode === 'per_serving' ? 'bg-white text-emerald-700 shadow-sm' : 'text-gray-500 hover:text-gray-700');
+    applyFilters();
+}
 
 // ── Init: sembunyikan kartu > LIMIT per sesi ──────────────────────────
 document.addEventListener('DOMContentLoaded', () => applyFilters());
@@ -179,9 +201,13 @@ function applyFilters() {
         cards.forEach((card, i) => {
             const matchFilter = activeFilter === 'semua' || card.classList.contains('is-favorit');
             const matchSearch = !q || card.dataset.nama.includes(q);
+            const sajian      = card.dataset.sajian ?? '';
+            const matchSajian = modeSajian === 'per_100g'
+                ? (!sajian || sajian === 'Per 100g')
+                : (sajian && sajian !== 'Per 100g');
             // Saat search aktif, abaikan limit
             const withinLimit = q ? true : i < LIMIT;
-            const show = matchFilter && matchSearch && withinLimit;
+            const show = matchFilter && matchSearch && matchSajian && withinLimit;
 
             card.style.display = show ? '' : 'none';
             if (show) visible++;
@@ -208,7 +234,11 @@ function tampilkanSemua(btn) {
     const group = btn.closest('.sesi-group');
     group.querySelectorAll('.makanan-card').forEach(card => {
         const matchFilter = activeFilter === 'semua' || card.classList.contains('is-favorit');
-        if (matchFilter) card.style.display = '';
+        const sajian      = card.dataset.sajian ?? '';
+        const matchSajian = modeSajian === 'per_100g'
+            ? (!sajian || sajian === 'Per 100g')
+            : (sajian && sajian !== 'Per 100g');
+        if (matchFilter && matchSajian) card.style.display = '';
     });
     btn.closest('.show-more-wrap').classList.add('hidden');
 }

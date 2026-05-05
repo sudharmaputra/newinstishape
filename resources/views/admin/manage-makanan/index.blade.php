@@ -51,6 +51,7 @@
         <thead>
             <tr class="bg-gray-50 border-b border-gray-100">
                 <th class="text-left px-5 py-3.5 text-xs font-semibold text-gray-500 uppercase tracking-wider">Makanan</th>
+                <th class="text-center px-4 py-3.5 text-xs font-semibold text-gray-500 uppercase tracking-wider">Sajian</th>
                 <th class="text-center px-4 py-3.5 text-xs font-semibold text-gray-500 uppercase tracking-wider">Sesi</th>
                 <th class="text-center px-4 py-3.5 text-xs font-semibold text-gray-500 uppercase tracking-wider">Kalori</th>
                 <th class="text-center px-4 py-3.5 text-xs font-semibold text-gray-500 uppercase tracking-wider">Protein</th>
@@ -62,7 +63,6 @@
                     </svg>
                     Favorit
                 </th>
-                <th class="text-center px-4 py-3.5 text-xs font-semibold text-gray-500 uppercase tracking-wider">Ditambah Oleh</th>
                 <th class="text-center px-4 py-3.5 text-xs font-semibold text-gray-500 uppercase tracking-wider">Aksi</th>
             </tr>
         </thead>
@@ -75,6 +75,13 @@
                     <td class="px-5 py-4">
                         <p class="font-semibold text-gray-800">{{ $item->nama_makanan }}</p>
                         <p class="text-xs text-gray-400 mt-0.5 line-clamp-1 max-w-xs">{{ $item->deskripsi }}</p>
+                    </td>
+
+                    {{-- Sajian --}}
+                    <td class="px-4 py-4 text-center">
+                        <span class="text-xs text-gray-600 bg-gray-100 px-2.5 py-1 rounded-full">
+                            {{ $item->sajian ?? '—' }}
+                        </span>
                     </td>
 
                     {{-- Sesi --}}
@@ -114,11 +121,6 @@
                     {{-- Favorit --}}
                     <td class="px-4 py-4 text-center">
                         <span class="font-semibold text-gray-700">{{ $item->disukai_count }}</span>
-                    </td>
-
-                    {{-- Ditambah Oleh --}}
-                    <td class="px-4 py-4 text-center">
-                        <span class="text-xs text-gray-500">{{ $item->admin?->name ?? '—' }}</span>
                     </td>
 
                     {{-- Aksi --}}

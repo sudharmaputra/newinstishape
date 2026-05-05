@@ -26,6 +26,18 @@
     </div>
 
     <div class="flex flex-col sm:flex-row items-start sm:items-end gap-4">
+        {{-- Toggle Per 100g / Per Serving --}}
+        <div class="flex items-center gap-1 p-1 bg-gray-100 rounded-xl shrink-0">
+            <button id="btn100g" onclick="setSajian('per_100g')"
+                class="px-4 py-2 rounded-lg text-xs font-semibold transition-all bg-white text-emerald-700 shadow-sm">
+                Per 100g
+            </button>
+            <button id="btnServing" onclick="setSajian('per_serving')"
+                class="px-4 py-2 rounded-lg text-xs font-semibold transition-all text-gray-500 hover:text-gray-700">
+                Per Serving
+            </button>
+        </div>
+
         <div class="w-full sm:w-72">
             <select id="selectAktivitas"
                 class="w-full px-4 py-3 rounded-xl border-2 border-gray-200 text-sm font-medium focus:outline-none focus:border-emerald-500 bg-white transition-colors cursor-pointer">
@@ -135,6 +147,37 @@ const sesiColor = {
 
 // Semua makanan dengan skor (dari server)
 const semuaMakanan = @json($makananJson);
+
+let modeSajian = 'per_100g'; // default
+
+function setSajian(mode) {
+    modeSajian = mode;
+
+    const btn100g   = document.getElementById('btn100g');
+    const btnServing = document.getElementById('btnServing');
+
+    if (mode === 'per_100g') {
+        btn100g.className   = 'px-4 py-2 rounded-lg text-xs font-semibold transition-all bg-white text-emerald-700 shadow-sm';
+        btnServing.className = 'px-4 py-2 rounded-lg text-xs font-semibold transition-all text-gray-500 hover:text-gray-700';
+    } else {
+        btnServing.className = 'px-4 py-2 rounded-lg text-xs font-semibold transition-all bg-white text-emerald-700 shadow-sm';
+        btn100g.className    = 'px-4 py-2 rounded-lg text-xs font-semibold transition-all text-gray-500 hover:text-gray-700';
+    }
+
+    // Re-render jika aktivitas sudah dipilih
+    const aktivitas = document.getElementById('selectAktivitas').value;
+    if (aktivitas) tampilkanRekomendasi(aktivitas);
+}
+
+function makananTerfilter() {
+    return semuaMakanan.filter(m => {
+        if (modeSajian === 'per_100g') {
+            return !m.sajian || m.sajian === 'Per 100g';
+        } else {
+            return m.sajian && m.sajian !== 'Per 100g';
+        }
+    });
+}
 
 function hitungTEE(pa) {
     if (!bb || !tb) return { tee: 0, total: 0 };
@@ -379,9 +422,10 @@ function tampilkanRekomendasi(aktivitas) {
 
     // Hitung top 1 per sesi
     const hasilSesi = {};
+    const makanan   = makananTerfilter();
     ['pagi', 'siang', 'malam'].forEach(sesi => {
         const sesiKalori = total ? Math.round(total * porsi[sesi]) : 500;
-        const lolos = semuaMakanan
+        const lolos = makanan
             .filter(m => m.waktu_makan === sesi)
             .map(m => ({ makanan: m, skor: hitungSkorMakanan(m, sesiKalori) }))
             .filter(item => item.skor > 0);

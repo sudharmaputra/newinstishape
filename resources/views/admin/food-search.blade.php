@@ -40,7 +40,9 @@
 @else
     <div class="grid grid-cols-4 gap-4 mb-6">
         @foreach($foods as $food)
-            <div class="bg-white rounded-2xl border border-gray-100 shadow-sm flex flex-col overflow-hidden">
+            <div class="bg-white rounded-2xl border border-gray-100 shadow-sm flex flex-col overflow-hidden"
+                 data-food-id="{{ $food['food_id'] }}"
+                 {{ !$food['is_per_100g'] ? 'data-needs-detail' : '' }}>
 
                 {{-- Placeholder gambar --}}
                 <div class="h-28 bg-gray-50 flex items-center justify-center">
@@ -51,14 +53,18 @@
                 <div class="p-4 flex flex-col gap-2 flex-1">
                     <p class="font-semibold text-gray-800 text-sm leading-tight line-clamp-2">{{ $food['nama_makanan'] }}</p>
 
-                    {{-- Kalori + badge per 100g --}}
+                    {{-- Kalori + badge --}}
                     <div class="flex items-center justify-between pt-2 border-t border-gray-50">
-                        <span class="text-sm font-bold text-orange-500">{{ $food['kalori'] }} kal</span>
-                        <span class="text-xs text-gray-500 bg-gray-100 px-2 py-0.5 rounded-full">per 100g</span>
+                        <span class="text-sm font-bold text-orange-500" data-calorie>{{ $food['kalori'] }} kal</span>
+                        @if($food['is_per_100g'])
+                            <span class="text-xs text-gray-500 bg-gray-100 px-2 py-0.5 rounded-full" data-badge>per 100g</span>
+                        @else
+                            <span class="text-xs text-gray-400 bg-gray-100 px-2 py-0.5 rounded-full animate-pulse" data-badge>memuat...</span>
+                        @endif
                     </div>
 
                     {{-- Klasifikasi Makro --}}
-                    <div class="grid grid-cols-3 gap-1 text-center">
+                    <div class="grid grid-cols-3 gap-1 text-center" data-macro-grid>
                         <div class="{{ $food['kelas_karbo']['class'] }} rounded-lg py-1.5">
                             <p class="text-xs font-bold">{{ $food['kelas_karbo']['label'] }}</p>
                             <p class="text-xs opacity-70">Karbo</p>
@@ -75,7 +81,7 @@
 
                     {{-- Tombol tambah --}}
                     <button
-                        onclick="bukaModal({{ json_encode($food) }})"
+                        onclick="bukaModal('{{ $food['food_id'] }}')"
                         class="mt-1 w-full py-2 rounded-xl bg-emerald-600 text-white text-xs font-medium hover:bg-emerald-700 transition-colors flex items-center justify-center gap-1.5">
                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
@@ -146,7 +152,7 @@
 
         {{-- Info makanan --}}
         <div class="bg-gray-50 rounded-xl p-4 mb-5">
-            <p id="modal-nama" class="font-semibold text-gray-800 text-sm mb-2"></p>
+            <p id="modal-nama" class="font-semibold text-gray-800 text-sm mb-3"></p>
 
             {{-- Loading state --}}
             <div id="modal-loading" class="flex items-center gap-2 text-xs text-gray-400">
@@ -154,16 +160,28 @@
                     <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
                     <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z"/>
                 </svg>
-                Memuat data nutrisi per 100g...
+                Memuat data nutrisi...
             </div>
 
             {{-- Detail setelah load --}}
             <div id="modal-detail" class="hidden">
-                <div class="flex items-center gap-2 mb-3">
-                    <span class="text-sm font-bold text-orange-500" id="modal-kalori"></span>
-                    <span class="text-xs text-gray-500 bg-white px-2 py-0.5 rounded-full border border-gray-200">per 100g</span>
+
+                {{-- Pilih sajian dari API --}}
+                <div class="mb-3">
+                    <label class="text-xs text-gray-500 block mb-1">Pilih sajian:</label>
+                    <select id="select-serving"
+                        class="w-full text-sm border border-gray-200 rounded-xl px-3 py-2 focus:outline-none focus:border-emerald-400 focus:ring-2 focus:ring-emerald-100 bg-white"
+                        onchange="pilihanServing()">
+                    </select>
                 </div>
-                {{-- Grid klasifikasi + nilai numerik --}}
+
+                {{-- Total kalori per sajian --}}
+                <div class="flex items-center justify-between bg-orange-50 rounded-xl px-4 py-2.5 mb-3">
+                    <span class="text-xs font-medium text-orange-700">Total kalori per sajian</span>
+                    <span class="text-lg font-bold text-orange-500" id="modal-kalori-porsi"></span>
+                </div>
+
+                {{-- Grid detail makro per sajian --}}
                 <div class="grid grid-cols-3 gap-1.5 text-center" id="modal-kelas"></div>
             </div>
         </div>
@@ -200,31 +218,122 @@ const csrfToken = '{{ csrf_token() }}';
 const storeUrl  = '{{ route('admin.food-search.store') }}';
 const detailUrl = '{{ route('admin.food-search.detail') }}';
 
-let selectedFood = null;
-let selectedSesi = null;
+// Semua data makanan dari hasil pencarian, key = food_id
+const allFoods = @json($foods->keyBy('food_id'));
+
+// Cache hasil detail API supaya tidak fetch dua kali
+const detailCache = {};
+
+async function fetchDetail(foodId) {
+    if (detailCache[foodId]) return detailCache[foodId];
+    const res  = await fetch(detailUrl + '?food_id=' + encodeURIComponent(foodId));
+    const data = await res.json();
+    detailCache[foodId] = data;
+    return data;
+}
+
+// ── Lazy-load per-100g untuk card yang deskripsinya tidak punya info gram ──
+document.querySelectorAll('[data-needs-detail]').forEach(async (card) => {
+    const foodId = card.dataset.foodId;
+    try {
+        const data = await fetchDetail(foodId);
+
+        // Update data di allFoods dengan nilai per-100g yang akurat dari detail API
+        if (allFoods[foodId]) {
+            allFoods[foodId].kalori      = data.kalori;
+            allFoods[foodId].karbohidrat = data.karbohidrat;
+            allFoods[foodId].protein     = data.protein;
+            allFoods[foodId].lemak       = data.lemak;
+            allFoods[foodId].kelas_karbo   = data.kelas_karbo;
+            allFoods[foodId].kelas_protein = data.kelas_protein;
+            allFoods[foodId].kelas_lemak   = data.kelas_lemak;
+        }
+
+        // Update tampilan card
+        const calEl   = card.querySelector('[data-calorie]');
+        const badgeEl = card.querySelector('[data-badge]');
+        const gridEl  = card.querySelector('[data-macro-grid]');
+
+        if (calEl)   calEl.textContent = data.kalori + ' kal';
+        if (badgeEl) {
+            badgeEl.textContent  = 'per 100g';
+            badgeEl.className    = 'text-xs text-gray-500 bg-gray-100 px-2 py-0.5 rounded-full';
+        }
+        if (gridEl) {
+            gridEl.innerHTML =
+                macroCell(data.kelas_karbo,   'Karbo')   +
+                macroCell(data.kelas_protein, 'Protein') +
+                macroCell(data.kelas_lemak,   'Lemak');
+        }
+    } catch (_) {
+        const badgeEl = card.querySelector('[data-badge]');
+        if (badgeEl) {
+            badgeEl.textContent = 'per sajian';
+            badgeEl.classList.remove('animate-pulse');
+        }
+    }
+});
+
+function macroCell(kelas, label) {
+    return `<div class="${kelas.class} rounded-lg py-1.5">
+        <p class="text-xs font-bold">${kelas.label}</p>
+        <p class="text-xs opacity-70">${label}</p>
+    </div>`;
+}
+
+// ── State modal ────────────────────────────────────────────────────────────
+let selectedFood    = null;
+let selectedSesi    = null;
+let servingsData    = [];
+let selectedServing = null;
+let detailData      = null; // hasil detail API untuk makanan yang sedang dibuka
 
 function kelasHtml(kelas, label, nilai) {
-    return `<div class="${kelas.class} rounded-lg py-2">
+    return `<div class="${kelas.class} rounded-lg py-2 px-1">
         <p class="text-xs font-bold">${kelas.label}</p>
-        <p class="text-xs font-medium opacity-80">${nilai}g</p>
+        <p class="text-xs font-semibold opacity-90">${nilai}g</p>
         <p class="text-xs opacity-60">${label}</p>
     </div>`;
 }
 
-function bukaModal(food) {
-    selectedFood = food;
-    selectedSesi = null;
+function kelasUntukNilai(nilai, type) {
+    if (type === 'karbo')   return nilai < 10 ? {label:'Rendah',class:'bg-emerald-50 text-emerald-600'} : nilai <= 25 ? {label:'Sedang',class:'bg-amber-50 text-amber-600'} : {label:'Tinggi',class:'bg-red-50 text-red-600'};
+    if (type === 'protein') return nilai < 5  ? {label:'Rendah',class:'bg-emerald-50 text-emerald-600'} : nilai <= 10 ? {label:'Sedang',class:'bg-amber-50 text-amber-600'} : {label:'Tinggi',class:'bg-red-50 text-red-600'};
+    if (type === 'lemak')   return nilai < 3  ? {label:'Rendah',class:'bg-emerald-50 text-emerald-600'} : nilai <= 10 ? {label:'Sedang',class:'bg-amber-50 text-amber-600'} : {label:'Tinggi',class:'bg-red-50 text-red-600'};
+}
 
-    // Tampilkan data langsung dari kartu (konsisten dengan yang dilihat user)
-    document.getElementById('modal-nama').textContent = food.nama_makanan;
-    document.getElementById('modal-kalori').textContent = food.kalori + ' kal';
+function tampilkanServing(sv) {
+    selectedServing = sv;
+    document.getElementById('modal-kalori-porsi').textContent = sv.kalori + ' kal';
+
+    // Klasifikasi selalu berdasarkan per-100g, bukan per-sajian mentah
+    const gram = (sv.metric_serving_amount && sv.metric_serving_unit === 'g')
+        ? parseFloat(sv.metric_serving_amount) : 100;
+    const f = 100 / (gram > 0 ? gram : 100);
+
     document.getElementById('modal-kelas').innerHTML =
-        kelasHtml(food.kelas_karbo,   'Karbo',   food.karbohidrat) +
-        kelasHtml(food.kelas_protein, 'Protein', food.protein)     +
-        kelasHtml(food.kelas_lemak,   'Lemak',   food.lemak);
+        kelasHtml(kelasUntukNilai(sv.karbohidrat * f, 'karbo'),   'Karbo',   sv.karbohidrat) +
+        kelasHtml(kelasUntukNilai(sv.protein     * f, 'protein'), 'Protein', sv.protein)     +
+        kelasHtml(kelasUntukNilai(sv.lemak       * f, 'lemak'),   'Lemak',   sv.lemak);
+}
 
-    document.getElementById('modal-loading').classList.add('hidden');
-    document.getElementById('modal-detail').classList.remove('hidden');
+function pilihanServing() {
+    const idx = parseInt(document.getElementById('select-serving').value);
+    if (!isNaN(idx) && servingsData[idx]) tampilkanServing(servingsData[idx]);
+}
+
+async function bukaModal(foodId) {
+    selectedFood    = allFoods[foodId] ?? null;
+    selectedSesi    = null;
+    servingsData    = [];
+    selectedServing = null;
+    detailData      = null;
+
+    if (!selectedFood) return;
+
+    document.getElementById('modal-nama').textContent = selectedFood.nama_makanan;
+    document.getElementById('modal-loading').classList.remove('hidden');
+    document.getElementById('modal-detail').classList.add('hidden');
     document.getElementById('btn-simpan').disabled = true;
     document.getElementById('modal-feedback').classList.add('hidden');
 
@@ -234,6 +343,34 @@ function bukaModal(food) {
     });
 
     document.getElementById('modal').classList.remove('hidden');
+
+    try {
+        const data = await fetchDetail(foodId); // pakai cache jika sudah lazy-loaded
+        detailData   = data;
+        servingsData = data.servings ?? [];
+
+        const sel = document.getElementById('select-serving');
+        sel.innerHTML = servingsData.map((sv, i) => {
+            const gram = sv.metric_serving_amount && sv.metric_serving_unit === 'g'
+                ? ` (${sv.metric_serving_amount}g)` : '';
+            return `<option value="${i}">${sv.serving_description}${gram}</option>`;
+        }).join('');
+
+        if (servingsData.length > 0) tampilkanServing(servingsData[0]);
+    } catch (e) {
+        // Fallback jika API gagal
+        servingsData = [{
+            serving_description: 'Per 100g',
+            metric_serving_amount: 100, metric_serving_unit: 'g',
+            kalori: selectedFood.kalori, karbohidrat: selectedFood.karbohidrat,
+            protein: selectedFood.protein, lemak: selectedFood.lemak,
+        }];
+        document.getElementById('select-serving').innerHTML = `<option value="0">Per 100g</option>`;
+        tampilkanServing(servingsData[0]);
+    }
+
+    document.getElementById('modal-loading').classList.add('hidden');
+    document.getElementById('modal-detail').classList.remove('hidden');
 }
 
 function tutupModal() {
@@ -260,6 +397,34 @@ async function simpanMakanan() {
     btn.textContent = 'Menyimpan...';
 
     try {
+        // per_100g: selalu dari detail API (akurat), bukan dari search card
+        const src100g = detailData ?? selectedFood;
+        const per100g = {
+            kalori:      src100g.kalori,
+            karbo_val:   src100g.karbohidrat,
+            protein_val: src100g.protein,
+            lemak_val:   src100g.lemak,
+        };
+
+        // per_serving: sajian yang dipilih, kirim hanya jika bukan 100g
+        let perServing = null;
+        if (selectedServing) {
+            const is100g = selectedServing.metric_serving_amount == 100
+                        && selectedServing.metric_serving_unit === 'g';
+            if (!is100g) {
+                perServing = {
+                    sajian:      (selectedServing.metric_serving_amount && selectedServing.metric_serving_unit === 'g')
+                                     ? `Per Serving (${selectedServing.metric_serving_amount}g)`
+                                     : 'Per Serving',
+                    gram_amount: selectedServing.metric_serving_amount ?? null,
+                    kalori:      selectedServing.kalori,
+                    karbo_val:   selectedServing.karbohidrat,
+                    protein_val: selectedServing.protein,
+                    lemak_val:   selectedServing.lemak,
+                };
+            }
+        }
+
         const res  = await fetch(storeUrl, {
             method:  'POST',
             headers: {
@@ -269,26 +434,21 @@ async function simpanMakanan() {
             },
             body: JSON.stringify({
                 nama_makanan: selectedFood.nama_makanan,
-                kalori:       selectedFood.kalori,
-                lemak:        selectedFood.kelas_lemak.label,
-                protein:      selectedFood.kelas_protein.label,
-                karbohidrat:  selectedFood.kelas_karbo.label,
-                lemak_val:    selectedFood.lemak,
-                protein_val:  selectedFood.protein,
-                karbo_val:    selectedFood.karbohidrat,
                 waktu_makan:  selectedSesi,
+                per_100g:     per100g,
+                per_serving:  perServing,
             }),
         });
         const data = await res.json();
 
-        fb.textContent = data.message ?? 'Berhasil ditambahkan!';
-        fb.className   = 'text-center text-xs mt-3 text-emerald-600';
+        fb.textContent  = data.message ?? 'Berhasil ditambahkan!';
+        fb.className    = 'text-center text-xs mt-3 text-emerald-600';
         btn.textContent = 'Tersimpan ✓';
 
         setTimeout(tutupModal, 1500);
     } catch (e) {
-        fb.textContent = 'Gagal menyimpan. Coba lagi.';
-        fb.className   = 'text-center text-xs mt-3 text-red-500';
+        fb.textContent  = 'Gagal menyimpan. Coba lagi.';
+        fb.className    = 'text-center text-xs mt-3 text-red-500';
         btn.disabled    = false;
         btn.textContent = 'Simpan ke Menu';
     }
