@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>InistiShape — IoT BMI Monitor</title>
+    <title>InstiShape — IoT BMI Monitor</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="bg-white antialiased overflow-hidden">
@@ -19,7 +19,7 @@
                             <path d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
                         </svg>
                     </div>
-                    <span class="font-bold text-gray-900 text-sm tracking-tight">InistiShape</span>
+                    <span class="font-bold text-gray-900 text-sm tracking-tight">InstiShape</span>
                 </div>
                 <div class="flex items-center gap-3">
                     <a href="{{ route('login') }}" class="text-sm font-medium text-gray-600 hover:text-gray-900 transition-colors">Masuk</a>
@@ -44,7 +44,7 @@
                         Setiap Hari
                     </h1>
                     <p class="text-base text-gray-500 leading-relaxed mb-8 max-w-md">
-                        InistiShape menghubungkan perangkat IoT dengan pemantauan BMI secara real-time.
+                        InstiShape menghubungkan perangkat IoT dengan pemantauan BMI secara real-time.
                         Dapatkan rekomendasi gizi dan pantau perkembangan kesehatanmu.
                     </p>
                     <div class="flex items-center gap-3">
@@ -122,7 +122,7 @@
         {{-- Footer --}}
         <footer class="border-t border-gray-100">
             <div class="max-w-5xl mx-auto px-6 h-12 flex items-center justify-between">
-                <p class="text-xs text-gray-400">&copy; {{ now()->year }} InistiShape — IoT BMI Monitor System</p>
+                <p class="text-xs text-gray-400">&copy; {{ now()->year }} InstiShape — IoT BMI Monitor System</p>
                 <p class="text-xs text-gray-400">BMI adalah estimasi umum, bukan diagnosis medis.</p>
             </div>
         </footer>

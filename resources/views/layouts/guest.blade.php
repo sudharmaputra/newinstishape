@@ -17,7 +17,7 @@
                         d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
                 </svg>
             </div>
-            <h1 class="text-2xl font-bold text-gray-800">InistiShape</h1>
+            <h1 class="text-2xl font-bold text-gray-800">{{ config('app.name') }}</h1>
             <p class="text-sm text-gray-500 mt-1">IoT BMI Monitoring</p>
         </div>
 

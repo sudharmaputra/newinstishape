@@ -32,7 +32,7 @@
                 </svg>
             </div>
             <div>
-                <p class="font-bold text-gray-800 text-sm leading-tight">InistiShape</p>
+                <p class="font-bold text-gray-800 text-sm leading-tight">{{ config('app.name') }}</p>
                 <p class="text-xs text-gray-400">IoT BMI Monitor</p>
             </div>
         </div>
