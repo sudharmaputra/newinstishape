@@ -182,7 +182,7 @@ function makananTerfilter() {
 function hitungTEE(pa) {
     if (!bb || !tb) return { tee: 0, total: 0 };
     let tee = 0;
-    if (usia >= 19 && usia <= 55) {
+    if (usia >= 19) {
         tee = gender === 'L'
             ? 662 - (9.53 * usia) + pa * (15.91 * bb + 539.6 * tb)
             : 354 - (6.91 * usia) + pa * (9.36  * bb + 726   * tb);
@@ -297,7 +297,7 @@ function renderPerhitungan(pa, labelPA, tee, total) {
 
     // TEE langkah per langkah
     let teeStep1Rumus, teeStep1Rinci, teeStep1Hasil;
-    if (usia >= 19 && usia <= 55) {
+    if (usia >= 19) {
         if (gender === 'L') {
             const a = 9.53 * usia, b = 15.91 * bb, c = 539.6 * tb;
             teeStep1Rumus  = `[662 − (9.53 × ${usia}) + ${pa} × (15.91 × ${bb} + 539.6 × ${fmt(tb)})]`;

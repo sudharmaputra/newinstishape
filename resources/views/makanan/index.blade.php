@@ -138,15 +138,15 @@
 
                             <div class="grid grid-cols-3 gap-1.5 text-center">
                                 <div class="bg-blue-50 rounded-lg py-1.5">
-                                    <p class="text-xs font-bold text-blue-600">{{ $item->karbohidrat }}g</p>
+                                    <p class="text-xs font-bold text-blue-600">{{ $item->karbohidrat }}</p>
                                     <p class="text-xs text-gray-400">Karbo</p>
                                 </div>
                                 <div class="bg-emerald-50 rounded-lg py-1.5">
-                                    <p class="text-xs font-bold text-emerald-600">{{ $item->protein }}g</p>
+                                    <p class="text-xs font-bold text-emerald-600">{{ $item->protein }}</p>
                                     <p class="text-xs text-gray-400">Protein</p>
                                 </div>
                                 <div class="bg-orange-50 rounded-lg py-1.5">
-                                    <p class="text-xs font-bold text-orange-500">{{ $item->lemak }}g</p>
+                                    <p class="text-xs font-bold text-orange-500">{{ $item->lemak }}</p>
                                     <p class="text-xs text-gray-400">Lemak</p>
                                 </div>
                             </div>

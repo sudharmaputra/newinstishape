@@ -6,13 +6,13 @@
     <title>InstiShape — IoT BMI Monitor</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="bg-white antialiased overflow-hidden">
+<body class="bg-white antialiased overflow-x-hidden">
 
     <div class="min-h-screen flex flex-col">
 
         {{-- Navbar --}}
         <nav class="border-b border-gray-100">
-            <div class="max-w-5xl mx-auto px-6 h-16 flex items-center justify-between">
+            <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
                 <div class="flex items-center gap-2.5">
                     <div class="w-8 h-8 rounded-lg bg-emerald-600 flex items-center justify-center">
                         <svg class="w-4 h-4 text-white" fill="currentColor" viewBox="0 0 24 24">
@@ -29,38 +29,38 @@
         </nav>
 
         {{-- Hero --}}
-        <main class="flex-1 flex items-center">
-            <div class="max-w-5xl mx-auto px-6 w-full grid grid-cols-2 gap-16 items-center">
+        <main class="flex-1 flex items-center py-10 sm:py-12">
+            <div class="max-w-5xl mx-auto px-4 sm:px-6 w-full grid grid-cols-1 md:grid-cols-2 gap-10 md:gap-16 items-center">
 
                 {{-- Left: Copy --}}
-                <div>
-                    <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-100 px-3 py-1.5 rounded-full mb-6">
+                <div class="text-center md:text-left">
+                    <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-100 px-3 py-1.5 rounded-full mb-5">
                         <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
                         IoT Real-time BMI Monitoring
                     </span>
-                    <h1 class="text-5xl font-black text-gray-900 leading-tight tracking-tight mb-5">
+                    <h1 class="text-3xl sm:text-4xl md:text-5xl font-black text-gray-900 leading-tight tracking-tight mb-4">
                         Pantau Kesehatan<br>
                         <span class="text-emerald-600">Tubuhmu</span><br>
                         Setiap Hari
                     </h1>
-                    <p class="text-base text-gray-500 leading-relaxed mb-8 max-w-md">
+                    <p class="text-sm sm:text-base text-gray-500 leading-relaxed mb-7 max-w-md mx-auto md:mx-0">
                         InstiShape menghubungkan perangkat IoT dengan pemantauan BMI secara real-time.
                         Dapatkan rekomendasi gizi dan pantau perkembangan kesehatanmu.
                     </p>
-                    <div class="flex items-center gap-3">
-                        <a href="{{ route('register') }}" class="px-6 py-3 rounded-xl bg-emerald-600 text-white font-semibold text-sm hover:bg-emerald-700 transition-colors shadow-lg shadow-emerald-100">
+                    <div class="flex items-center gap-3 justify-center md:justify-start">
+                        <a href="{{ route('register') }}" class="px-5 py-2.5 sm:px-6 sm:py-3 rounded-xl bg-emerald-600 text-white font-semibold text-sm hover:bg-emerald-700 transition-colors shadow-lg shadow-emerald-100">
                             Mulai Sekarang
                         </a>
-                        <a href="{{ route('login') }}" class="px-6 py-3 rounded-xl border border-gray-200 text-gray-700 font-semibold text-sm hover:bg-gray-50 transition-colors">
+                        <a href="{{ route('login') }}" class="px-5 py-2.5 sm:px-6 sm:py-3 rounded-xl border border-gray-200 text-gray-700 font-semibold text-sm hover:bg-gray-50 transition-colors">
                             Masuk ke Akun
                         </a>
                     </div>
                 </div>
 
                 {{-- Right: BMI Calculator --}}
-                <div class="bg-gray-50 border border-gray-200 rounded-3xl p-8">
-                    <div class="mb-6">
-                        <h2 class="text-xl font-black text-gray-900">Kalkulator BMI</h2>
+                <div class="bg-gray-50 border border-gray-200 rounded-3xl p-5 sm:p-8">
+                    <div class="mb-5">
+                        <h2 class="text-lg sm:text-xl font-black text-gray-900">Kalkulator BMI</h2>
                         <p class="text-sm text-gray-400 mt-1">Hitung Body Mass Index kamu sekarang</p>
                     </div>
 
@@ -69,16 +69,16 @@
                             <label class="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1.5">Berat Badan</label>
                             <div class="relative">
                                 <input type="number" id="berat" placeholder="70" min="1" max="300"
-                                    class="w-full px-4 py-3 pr-12 rounded-xl border border-gray-200 bg-white text-gray-900 font-semibold text-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent">
-                                <span class="absolute right-4 top-1/2 -translate-y-1/2 text-sm text-gray-400 font-medium">kg</span>
+                                    class="w-full px-3 sm:px-4 py-3 pr-10 sm:pr-12 rounded-xl border border-gray-200 bg-white text-gray-900 font-semibold text-base sm:text-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent">
+                                <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs sm:text-sm text-gray-400 font-medium">kg</span>
                             </div>
                         </div>
                         <div>
                             <label class="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1.5">Tinggi Badan</label>
                             <div class="relative">
                                 <input type="number" id="tinggi" placeholder="170" min="1" max="300"
-                                    class="w-full px-4 py-3 pr-12 rounded-xl border border-gray-200 bg-white text-gray-900 font-semibold text-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent">
-                                <span class="absolute right-4 top-1/2 -translate-y-1/2 text-sm text-gray-400 font-medium">cm</span>
+                                    class="w-full px-3 sm:px-4 py-3 pr-10 sm:pr-12 rounded-xl border border-gray-200 bg-white text-gray-900 font-semibold text-base sm:text-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent">
+                                <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs sm:text-sm text-gray-400 font-medium">cm</span>
                             </div>
                         </div>
                     </div>
@@ -94,9 +94,9 @@
                         <div class="flex items-end justify-between mb-5">
                             <div>
                                 <p class="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-1">Hasil BMI</p>
-                                <p id="bmi-value" class="text-5xl font-black text-gray-900 leading-none"></p>
+                                <p id="bmi-value" class="text-4xl sm:text-5xl font-black text-gray-900 leading-none"></p>
                             </div>
-                            <div id="bmi-badge" class="px-4 py-2 rounded-xl text-sm font-bold"></div>
+                            <div id="bmi-badge" class="px-3 py-1.5 sm:px-4 sm:py-2 rounded-xl text-sm font-bold"></div>
                         </div>
 
                         {{-- Bar --}}
@@ -105,14 +105,18 @@
                                 <div id="bmi-indicator" class="absolute top-1/2 -translate-y-1/2 w-4 h-4 rounded-full bg-white border-2 border-gray-800 shadow-md transition-all duration-500" style="left:0%"></div>
                             </div>
                             <div class="flex justify-between text-xs text-gray-400 mt-1.5">
-                                <span>Kurus &lt;18.5</span>
-                                <span>Normal 18.5–25</span>
-                                <span>Gemuk 25–30</span>
-                                <span>Obesitas 30+</span>
+                                <span class="hidden sm:inline">Kurus &lt;18.5</span>
+                                <span class="sm:hidden">&lt;18.5</span>
+                                <span class="hidden sm:inline">Normal 18.5–25</span>
+                                <span class="sm:hidden">18.5–25</span>
+                                <span class="hidden sm:inline">Gemuk 25–30</span>
+                                <span class="sm:hidden">25–30</span>
+                                <span class="hidden sm:inline">Obesitas 30+</span>
+                                <span class="sm:hidden">30+</span>
                             </div>
                         </div>
 
-                        <p id="bmi-desc" class="text-xs text-gray-500 leading-relaxed p-3.5 rounded-xl bg-white border border-gray-100"></p>
+                        <p id="bmi-desc" class="text-xs text-gray-500 leading-relaxed p-3 sm:p-3.5 rounded-xl bg-white border border-gray-100"></p>
                     </div>
                 </div>
 
@@ -121,7 +125,7 @@
 
         {{-- Footer --}}
         <footer class="border-t border-gray-100">
-            <div class="max-w-5xl mx-auto px-6 h-12 flex items-center justify-between">
+            <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3 sm:h-12 flex flex-col sm:flex-row items-center justify-between gap-1 sm:gap-0">
                 <p class="text-xs text-gray-400">&copy; {{ now()->year }} InstiShape — IoT BMI Monitor System</p>
                 <p class="text-xs text-gray-400">BMI adalah estimasi umum, bukan diagnosis medis.</p>
             </div>
@@ -168,7 +172,7 @@ function hitungBMI() {
 
     document.getElementById('bmi-value').textContent = bmiRounded;
     document.getElementById('bmi-badge').textContent = status;
-    document.getElementById('bmi-badge').className = 'px-4 py-2 rounded-xl text-sm font-bold ' + badgeClass;
+    document.getElementById('bmi-badge').className = 'px-3 py-1.5 sm:px-4 sm:py-2 rounded-xl text-sm font-bold ' + badgeClass;
     document.getElementById('bmi-desc').textContent = desc;
     document.getElementById('bmi-indicator').style.left = `calc(${pct}% - 8px)`;
     document.getElementById('bmi-result').classList.remove('hidden');

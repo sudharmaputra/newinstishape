@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(\"/c/Users/Sudharma Putra/.config/herd/bin/php84\" -r \"echo ''PHP works'';\")",
+      "Bash(\"/c/Users/Sudharma Putra/.config/herd/bin/php84/php.exe\" \"C:/Users/Sudharma Putra/Herd/newinstishape/artisan\" tinker:*)",
+      "Bash(\"/c/Users/Sudharma Putra/.config/herd/bin/php84/php.exe\" \"C:/Users/Sudharma Putra/Herd/newinstishape/artisan\" tinker --execute=\"echo ''test'';\")"
+    ]
+  }
+}

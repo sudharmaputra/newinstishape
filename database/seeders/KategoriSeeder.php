@@ -25,6 +25,10 @@ class KategoriSeeder extends Seeder
                 'kategori_bmi' => 'Gemuk',
                 'tips'         => 'Kurangi asupan lemak dan karbohidrat sederhana. Perbanyak konsumsi sayur, buah, dan protein tanpa lemak.',
             ],
+            [
+                'kategori_bmi' => 'Obesitas',
+                'tips'         => 'Konsultasikan dengan dokter atau ahli gizi. Terapkan defisit kalori secara bertahap, perbanyak aktivitas fisik, dan hindari makanan tinggi gula serta lemak jenuh.',
+            ],
         ];
 
         foreach ($data as $item) {

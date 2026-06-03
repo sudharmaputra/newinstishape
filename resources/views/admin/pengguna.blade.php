@@ -117,10 +117,7 @@
                     {{-- Tensi --}}
                     <td class="px-4 py-4 text-center">
                         @if($p['tensi_kon'] && $p['tensi_rel'])
-                            <div class="flex flex-col items-center gap-0.5">
-                                <span class="font-medium text-gray-700">{{ $p['tensi_kon'] }}/{{ $p['tensi_rel'] }}</span>
-                                <span class="text-xs {{ $tensiColor }}">{{ $tensiLabel }}</span>
-                            </div>
+                            <span class="font-medium text-gray-700">{{ $p['tensi_kon'] }}/{{ $p['tensi_rel'] }}</span>
                         @else
                             <span class="text-gray-300">—</span>
                         @endif

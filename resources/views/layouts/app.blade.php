@@ -38,7 +38,7 @@
         </div>
 
         {{-- Nav --}}
-        <nav class="flex-1 px-4 py-5 space-y-1">
+        <nav class="flex-1 px-4 py-5 space-y-1 overflow-y-auto">
             <p class="text-xs font-semibold text-gray-400 uppercase tracking-wider px-3 mb-2">Menu</p>
 
             <a href="{{ route('dashboard') }}"

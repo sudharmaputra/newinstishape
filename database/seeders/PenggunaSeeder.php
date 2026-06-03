@@ -13,9 +13,10 @@ class PenggunaSeeder extends Seeder
 {
     public function run(): void
     {
-        $kurus  = Kategori::where('kategori_bmi', 'Kurus')->first();
-        $normal = Kategori::where('kategori_bmi', 'Normal')->first();
-        $gemuk  = Kategori::where('kategori_bmi', 'Gemuk')->first();
+        $kurus    = Kategori::where('kategori_bmi', 'Kurus')->first();
+        $normal   = Kategori::where('kategori_bmi', 'Normal')->first();
+        $gemuk    = Kategori::where('kategori_bmi', 'Gemuk')->first();
+        $obesitas = Kategori::where('kategori_bmi', 'Obesitas')->first();
 
         // 5 pengguna dengan profil beragam (L/P, usia, dan kategori BMI berbeda)
         $pengguna = [
@@ -114,6 +115,25 @@ class PenggunaSeeder extends Seeder
                 'tensi_kon' => 120,
                 'tensi_rel' => 75,
             ],
+            [
+                // Obesitas → sedang turun berat badan
+                'user' => [
+                    'role'      => 'pengguna',
+                    'name'      => 'Hendra Kusuma',
+                    'email'     => 'hendra@instishape.com',
+                    'password'  => Hash::make('password'),
+                    'no_telp'   => '086789012345',
+                    'jenis_kel' => 'L',
+                    'tgl_lahir' => '1985-07-12',
+                    'alamat'    => 'Jl. Anggrek No. 9, Medan',
+                    'jabatan'   => 'Pegawai Negeri',
+                ],
+                'tinggi'    => 165,
+                'berat_awal'=> 92.0,   // BMI ≈ 33.8 → Obesitas
+                'tren'      => -0.20,  // turun ~4 kg dalam 20 hari
+                'tensi_kon' => 145,
+                'tensi_rel' => 92,
+            ],
         ];
 
         foreach ($pengguna as $p) {
@@ -131,9 +151,10 @@ class PenggunaSeeder extends Seeder
                 $bmi       = round($berat / ($tinggiMeter ** 2), 2);
 
                 $kategori = match(true) {
-                    $bmi < 18   => $kurus,
-                    $bmi <= 25  => $normal,
-                    default     => $gemuk,
+                    $bmi < 18.5 => $kurus,
+                    $bmi < 25   => $normal,
+                    $bmi < 30   => $gemuk,
+                    default     => $obesitas,
                 };
 
                 // Variasi harian tensi ±3 / ±2 mmHg
