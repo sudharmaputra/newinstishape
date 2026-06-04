@@ -125,15 +125,22 @@
 
                     {{-- Aksi --}}
                     <td class="px-4 py-4 text-center">
-                        <form action="{{ route('admin.manage-makanan.destroy', $item) }}" method="POST"
-                              onsubmit="return confirm('Hapus {{ addslashes($item->nama_makanan) }}?')">
-                            @csrf
-                            @method('DELETE')
-                            <button type="submit"
-                                class="px-3 py-1.5 rounded-lg border border-red-100 text-xs text-red-500 hover:bg-red-50 transition-colors">
-                                Hapus
+                        <div class="flex items-center justify-center gap-1.5">
+                            <button type="button"
+                                onclick="openEditModal({{ $item->id }}, '{{ addslashes($item->nama_makanan) }}')"
+                                class="px-3 py-1.5 rounded-lg border border-blue-100 text-xs text-blue-500 hover:bg-blue-50 transition-colors">
+                                Edit
                             </button>
-                        </form>
+                            <form action="{{ route('admin.manage-makanan.destroy', $item) }}" method="POST"
+                                  onsubmit="return confirm('Hapus {{ addslashes($item->nama_makanan) }}?')">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit"
+                                    class="px-3 py-1.5 rounded-lg border border-red-100 text-xs text-red-500 hover:bg-red-50 transition-colors">
+                                    Hapus
+                                </button>
+                            </form>
+                        </div>
                     </td>
 
                 </tr>
@@ -180,5 +187,48 @@
         </div>
     @endif
 </div>
+
+{{-- Modal Edit Nama Makanan --}}
+<div id="editModal" class="fixed inset-0 z-50 hidden flex items-center justify-center bg-black/40 px-4">
+    <div class="bg-white rounded-2xl shadow-xl w-full max-w-md p-6">
+        <h3 class="font-semibold text-gray-800 mb-1">Edit Nama Makanan</h3>
+        <p class="text-xs text-gray-400 mb-4">Ubah nama makanan, data lain tidak akan berubah.</p>
+        <form id="editForm" method="POST">
+            @csrf
+            @method('PATCH')
+            <div class="mb-4">
+                <label class="block text-xs font-medium text-gray-600 mb-1.5">Nama Makanan</label>
+                <input type="text" name="nama_makanan" id="editNama"
+                    class="w-full px-3 py-2 text-sm border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-400"
+                    required maxlength="255">
+            </div>
+            <div class="flex justify-end gap-2">
+                <button type="button" onclick="closeEditModal()"
+                    class="px-4 py-2 rounded-xl border border-gray-200 text-sm text-gray-600 hover:bg-gray-50 transition-colors">
+                    Batal
+                </button>
+                <button type="submit"
+                    class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-sm font-medium hover:bg-emerald-700 transition-colors">
+                    Simpan
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+function openEditModal(id, nama) {
+    document.getElementById('editForm').action = '/admin/manage-makanan/' + id;
+    document.getElementById('editNama').value = nama;
+    document.getElementById('editModal').classList.remove('hidden');
+    document.getElementById('editNama').focus();
+}
+function closeEditModal() {
+    document.getElementById('editModal').classList.add('hidden');
+}
+document.getElementById('editModal').addEventListener('click', function(e) {
+    if (e.target === this) closeEditModal();
+});
+</script>
 
 @endsection

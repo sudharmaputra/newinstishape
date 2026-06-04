@@ -35,6 +35,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/makanan/{makanan}/suka', [MakananController::class, 'toggleSuka'])->name('makanan.suka');
     Route::get('/admin/pengguna', [PenggunaController::class, 'index'])->name('admin.pengguna');
     Route::get('/admin/manage-makanan', [ManageMakananController::class, 'index'])->name('admin.manage-makanan.index');
+    Route::patch('/admin/manage-makanan/{makanan}', [ManageMakananController::class, 'update'])->name('admin.manage-makanan.update');
     Route::delete('/admin/manage-makanan/{makanan}', [ManageMakananController::class, 'destroy'])->name('admin.manage-makanan.destroy');
     Route::get('/admin/manage-makanan/report', [ManageMakananController::class, 'report'])->name('admin.manage-makanan.report');
     Route::get('/admin/report/all', [ReportController::class, 'allReport'])->name('admin.report.all');
