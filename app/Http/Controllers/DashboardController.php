@@ -15,7 +15,7 @@ class DashboardController extends Controller
     public function index(): View
     {
         $user       = Auth::user();
-        $ukurTerkini  = Ukur::where('user_id', $user->id)->latest('tgl_ukur')->first();
+        $ukurTerkini  = Ukur::where('user_id', $user->id)->latest('id')->first();
         $totalUkur    = Ukur::where('user_id', $user->id)->count();
         $riwayatUkur  = Ukur::where('user_id', $user->id)
             ->with('kategori')
