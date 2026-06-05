@@ -93,8 +93,7 @@
                             'Normal'  => 'badge-normal',
                             'Kurus'   => 'badge-kurus',
                             'Gemuk'   => 'badge-gemuk',
-                            'Obesitas'=> 'badge-obesitas',
-                            default   => 'badge-unknown',
+                            default   => 'badge-gemuk',
                         };
                     @endphp
                     <tr>

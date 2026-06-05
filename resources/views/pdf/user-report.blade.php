@@ -135,10 +135,9 @@
                     @php
                         $b = $log->bmi;
                         if (!$b)          { $lbl = '-';       $cls = 'badge-unknown'; }
-                        elseif ($b < 18.5){ $lbl = 'Kurus';   $cls = 'badge-kurus'; }
-                        elseif ($b < 25)  { $lbl = 'Normal';  $cls = 'badge-normal'; }
-                        elseif ($b < 30)  { $lbl = 'Gemuk';   $cls = 'badge-gemuk'; }
-                        else              { $lbl = 'Obesitas'; $cls = 'badge-obesitas'; }
+                        elseif ($b < 18)  { $lbl = 'Kurus';   $cls = 'badge-kurus'; }
+                        elseif ($b <= 25) { $lbl = 'Normal';  $cls = 'badge-normal'; }
+                        else              { $lbl = 'Gemuk';   $cls = 'badge-gemuk'; }
                     @endphp
                     <tr>
                         <td>{{ $i + 1 }}</td>

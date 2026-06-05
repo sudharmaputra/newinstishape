@@ -41,10 +41,10 @@ class ReportController extends Controller
 
                 $bmi = $ukurTerkini?->bmi;
                 if (!$bmi)          $bmiLabel = '-';
-                elseif ($bmi < 18.5) $bmiLabel = 'Kurus';
-                elseif ($bmi < 25)   $bmiLabel = 'Normal';
+                elseif ($bmi < 18)   $bmiLabel = 'Kurus';
+                elseif ($bmi <= 25)  $bmiLabel = 'Normal';
                 elseif ($bmi < 30)   $bmiLabel = 'Gemuk';
-                else                 $bmiLabel = 'Obesitas';
+                else                 $bmiLabel = 'Gemuk';
 
                 return (object)[
                     'name'        => $user->name,

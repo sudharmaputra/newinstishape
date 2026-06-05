@@ -67,10 +67,9 @@ class UkurController extends Controller
     private function getKategori(float $bmi): Kategori
     {
         return match (true) {
-            $bmi < 18.5 => Kategori::where('kategori_bmi', 'Kurus')->firstOrFail(),
-            $bmi < 25   => Kategori::where('kategori_bmi', 'Normal')->firstOrFail(),
-            $bmi < 30   => Kategori::where('kategori_bmi', 'Gemuk')->firstOrFail(),
-            default     => Kategori::where('kategori_bmi', 'Obesitas')->firstOrFail(),
+            $bmi < 18   => Kategori::where('kategori_bmi', 'Kurus')->firstOrFail(),
+            $bmi <= 25  => Kategori::where('kategori_bmi', 'Normal')->firstOrFail(),
+            default     => Kategori::where('kategori_bmi', 'Gemuk')->firstOrFail(),
         };
     }
 }

@@ -105,14 +105,12 @@
                                 <div id="bmi-indicator" class="absolute top-1/2 -translate-y-1/2 w-4 h-4 rounded-full bg-white border-2 border-gray-800 shadow-md transition-all duration-500" style="left:0%"></div>
                             </div>
                             <div class="flex justify-between text-xs text-gray-400 mt-1.5">
-                                <span class="hidden sm:inline">Kurus &lt;18.5</span>
-                                <span class="sm:hidden">&lt;18.5</span>
-                                <span class="hidden sm:inline">Normal 18.5–25</span>
-                                <span class="sm:hidden">18.5–25</span>
-                                <span class="hidden sm:inline">Gemuk 25–30</span>
-                                <span class="sm:hidden">25–30</span>
-                                <span class="hidden sm:inline">Obesitas 30+</span>
-                                <span class="sm:hidden">30+</span>
+                                <span class="hidden sm:inline">Kurus &lt;18</span>
+                                <span class="sm:hidden">&lt;18</span>
+                                <span class="hidden sm:inline">Normal 18–25</span>
+                                <span class="sm:hidden">18–25</span>
+                                <span class="hidden sm:inline">Gemuk 25+</span>
+                                <span class="sm:hidden">25+</span>
                             </div>
                         </div>
 
@@ -148,26 +146,21 @@ function hitungBMI() {
 
     let status, badgeClass, desc, pct;
 
-    if (bmi < 18.5) {
+    if (bmi < 18) {
         status = 'Kurus';
         badgeClass = 'bg-blue-100 text-blue-700';
         desc = 'BMI kamu di bawah normal. Tingkatkan asupan kalori dan protein, serta konsultasi dengan ahli gizi.';
-        pct = Math.max(2, (bmi / 18.5) * 25);
-    } else if (bmi < 25) {
+        pct = Math.max(2, (bmi / 18) * 25);
+    } else if (bmi <= 25) {
         status = 'Normal';
         badgeClass = 'bg-emerald-100 text-emerald-700';
         desc = 'BMI kamu berada di rentang ideal. Pertahankan pola makan sehat dan aktivitas fisik rutin.';
-        pct = 25 + ((bmi - 18.5) / 6.5) * 25;
-    } else if (bmi < 30) {
+        pct = 25 + ((bmi - 18) / 7) * 25;
+    } else {
         status = 'Gemuk';
         badgeClass = 'bg-yellow-100 text-yellow-700';
-        desc = 'BMI sedikit di atas normal. Kurangi kalori berlebih dan tingkatkan aktivitas fisik secara bertahap.';
-        pct = 50 + ((bmi - 25) / 5) * 25;
-    } else {
-        status = 'Obesitas';
-        badgeClass = 'bg-red-100 text-red-700';
-        desc = 'BMI menunjukkan kondisi obesitas. Konsultasikan dengan dokter untuk program penurunan berat badan yang aman.';
-        pct = Math.min(97, 75 + ((bmi - 30) / 10) * 22);
+        desc = 'BMI kamu di atas normal. Kurangi kalori berlebih, tingkatkan aktivitas fisik, dan konsultasikan dengan ahli gizi jika diperlukan.';
+        pct = Math.min(97, 50 + ((bmi - 25) / 10) * 47);
     }
 
     document.getElementById('bmi-value').textContent = bmiRounded;

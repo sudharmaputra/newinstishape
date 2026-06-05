@@ -45,14 +45,12 @@
                     $bmi = $p['bmi'];
                     if (!$bmi) {
                         $bmiLabel = null; $bmiColor = null;
-                    } elseif ($bmi < 18.5) {
+                    } elseif ($bmi < 18) {
                         $bmiLabel = 'Kurus'; $bmiColor = 'bg-blue-100 text-blue-700';
-                    } elseif ($bmi < 25) {
+                    } elseif ($bmi <= 25) {
                         $bmiLabel = 'Normal'; $bmiColor = 'bg-emerald-100 text-emerald-700';
-                    } elseif ($bmi < 30) {
-                        $bmiLabel = 'Gemuk'; $bmiColor = 'bg-amber-100 text-amber-700';
                     } else {
-                        $bmiLabel = 'Obesitas'; $bmiColor = 'bg-red-100 text-red-700';
+                        $bmiLabel = 'Gemuk'; $bmiColor = 'bg-amber-100 text-amber-700';
                     }
 
                     // Klasifikasi tensi

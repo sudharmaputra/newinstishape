@@ -3,7 +3,11 @@
     "allow": [
       "Bash(\"/c/Users/Sudharma Putra/.config/herd/bin/php84\" -r \"echo ''PHP works'';\")",
       "Bash(\"/c/Users/Sudharma Putra/.config/herd/bin/php84/php.exe\" \"C:/Users/Sudharma Putra/Herd/newinstishape/artisan\" tinker:*)",
-      "Bash(\"/c/Users/Sudharma Putra/.config/herd/bin/php84/php.exe\" \"C:/Users/Sudharma Putra/Herd/newinstishape/artisan\" tinker --execute=\"echo ''test'';\")"
+      "Bash(\"/c/Users/Sudharma Putra/.config/herd/bin/php84/php.exe\" \"C:/Users/Sudharma Putra/Herd/newinstishape/artisan\" tinker --execute=\"echo ''test'';\")",
+      "Bash(\"C:/Users/Sudharma Putra/Herd/PHP84/php.exe\" artisan migrate --path=database/migrations/2026_06_05_000001_reassign_obesitas_to_gemuk.php)",
+      "Bash(\"/c/Users/Sudharma Putra/.config/herd/bin/php.bat\" artisan migrate --path=database/migrations/2026_06_05_000001_reassign_obesitas_to_gemuk.php)",
+      "Bash(\"/c/Users/Sudharma Putra/.config/herd/bin/php.bat\" artisan view:clear)",
+      "Bash(\"/c/Users/Sudharma Putra/.config/herd/bin/php.bat\" artisan migrate --path=database/migrations/2026_06_05_000002_fix_bmi_threshold_kurus_normal.php)"
     ]
   }
 }
